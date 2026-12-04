@@ -350,6 +350,7 @@ revenge, pack chat, trait album, Hall of Fame.
 v37 (same package, `bark-arena-game-v37-komplett.zip`): abilities recharge 2 rounds + a guard halves beam damage, hot streak.
 v38/v38.1/v39 (same package, `bark-arena-game-v39-komplett.zip` + `scrappyxrp-website-v39.zip`, live since 26 Oct): painted Dash art, glitch hit for drain traits, Dash looks Rocket 1 Nov / Sleigh 1 Dec with tester code, Advent doors to open.
 v40 (package for Mon 9 Nov): guests (no wallet) on the Dash rankings with a name, never a prize.
+v40.1 (package for Mon 7 Dec): Dash sprites rebuilt per run / after a lost canvas context (`dashSprFresh`, `dashSprLost`) — the sleigh had vanished for the owner.
 
 ### Where things stand
 - **Live (backup 2 Nov):** game **v39** + website v39 (uploaded for the week of 26 Oct; Rocket Dash open since 1 Nov). Earlier: v34 komplett + v34.2 hotfix (24 Oct); v32 (uploaded early by the owner on 9 Oct, incl. v31.3 + lending market + Discord channels); the stats

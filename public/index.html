@@ -5968,7 +5968,7 @@ const drand = (a, b) => a + Math.random() * (b - a);
 function dashImg(src){ const i = new Image(); i.src = src; return i; }
 function dashPlay(dog){
   if (!dog) return;
-  dashStop();
+  dashStop(); dashSprFresh();
   chatSync(false);
   const th = dashTheme();
   const narrow = (app.clientWidth || innerWidth) < 560;  // phones: a taller field, the dog further left
@@ -6348,10 +6348,16 @@ function dashTile(c, img, off, y){
 }
 // a pixel map → canvas. rows: one string per line, '.' = empty, other characters index the palette
 const DASH_SPR = {};
+// A sprite canvas kept off screen can come back blank: the browser may drop a 2D canvas's pixels (context lost after a
+// GPU reset, sleep, a long time in a background tab), and Safari/Chrome don't repaint an off-screen one. Owner, 4 Dec: the
+// sleigh + sack were gone mid-run while the live-drawn bits showed. So a lost sprite is rebuilt, and every run starts fresh.
+const dashSprLost = c => { try { return !!(c.__x && c.__x.isContextLost && c.__x.isContextLost()); } catch(e){ return false; } };
+function dashSprFresh(){ for (const k of Object.keys(DASH_SPR)) delete DASH_SPR[k]; }
 function dashPx(key, rows, pal){
-  if (DASH_SPR[key]) return DASH_SPR[key];
+  const hit = DASH_SPR[key]; if (hit && !dashSprLost(hit)) return hit;
   const h = rows.length, w = Math.max(...rows.map(r => r.length)), c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d');
+  const x = c.__x = c.getContext('2d');
+  c.addEventListener('contextlost', () => { if (DASH_SPR[key] === c) delete DASH_SPR[key]; });
   rows.forEach((row, y) => { for (let i = 0; i < row.length; i++){ const ch = row[i]; if (ch === '.' || ch === ' ' || !pal[ch]) continue; x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } });
   return DASH_SPR[key] = c;
 }
@@ -6491,8 +6497,8 @@ const SPR_ROCKET = () => dashPx('rocket', [
   '.....rr...........................................'], {k: '#2b2f3a', w: '#cfd6e2', W: '#f4f7fb', g: '#9aa4b4', l: '#c3cad6', r: '#b71c1c', R: '#ef5350', b: '#1565c0', B: '#90caf9'});
 // a lumpy asteroid with lit rim and craters, drawn once per size
 function SPR_ROCK(rad){
-  const k = 'rock' + rad; if (DASH_SPR[k]) return DASH_SPR[k];
-  const n = rad * 2 + 2, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d');
+  const k = 'rock' + rad; if (DASH_SPR[k] && !dashSprLost(DASH_SPR[k])) return DASH_SPR[k];
+  const n = rad * 2 + 2, c = document.createElement('canvas'); c.width = c.height = n; const x = c.__x = c.getContext('2d');
   const bump = a => 1 + .12 * Math.sin(a * 3 + 1) + .08 * Math.sin(a * 5 + 2);
   for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++){
     const dx = xx - n / 2 + .5, dy = yy - n / 2 + .5, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (d > rad * bump(a)) continue;

@@ -4,6 +4,18 @@ Changes collect here during the week and go live together when the new week star
 Live (backup 2 Nov): game **v39** (uploaded for the week of 26 Oct: rules v2, bond 20, weekly badges, Dash gates —
 Rocket Dash open since 1 Nov) + website v39. Shorts factory daily on GitHub Actions.
 
+## v40.1 — for Monday 7 Dec: the sleigh stays visible → `bark-arena-game-v40.1-komplett.zip`
+- **Why** (owner, 4 Dec, screenshot): in Sleigh Dash only a thin red bar sat under the dog: the sleigh and the sack were
+  missing, the bits drawn live (seat, lights, glow) were there.
+- **Cause**: the sleigh and sack are pre-drawn pixel sprites on small off-screen canvases, made once and kept (`dashPx`,
+  first used for the hangar's flying sleigh). A browser can drop the pixels of such a canvas (2D context lost after a GPU
+  reset, sleep, a long time in a background tab); it is never repainted, so the sprite stays blank.
+- **Fix**: every run builds its sprites fresh (`dashSprFresh` in `dashPlay`), and a sprite whose context was lost is
+  rebuilt on the next frame (`dashSprLost`, `contextlost`). Visual only, the `//@dash` simulation is untouched.
+- Checked: sprites blanked on purpose in the hangar → the next run shows the full sleigh (desktop, retina, phone);
+  `dash-guest.mjs` all pass.
+- Upload: whole game ZIP via Node.js → "Neue Dateien hochladen", restart. Website unchanged. No env changes.
+
 ## v40 — for Monday 9 Nov: guests on the Dash rankings → `bark-arena-game-v40-komplett.zip` + `scrappyxrp-website-v40.zip`
 - **Why** (owner, 2 Nov): "if you play without signing in, you should be able to enter a name at the end of your run to
   count in the ranking" (for Sleigh Dash; Rocket gets it too, same code).
