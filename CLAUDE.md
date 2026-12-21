@@ -13,6 +13,7 @@ ZIP with only changed files ("Nicht unterstütztes Framework oder ungültige Pro
 |---|---|---|
 | `server.js`, `worker.js`, `public/index.html`, `package.json` | **Bark Arena**, the Pixel Scrappy NFT fighting game | Hostinger Node.js app → `https://game.scrappyxrp.fun` |
 | `website/` | Pieces of the **scrappyxrp.fun** site (static files) | Hostinger `public_html/` |
+| `oinkers/blame-sloppy/` | **Blame Sloppy – Sack Throw**, separate cartoon game for **oinkers.xyz** (static `index.html` + `api/leaderboard.php`, see its README). Not part of the Bark Arena weekly release rule. | Hostinger `public_html/` of oinkers.xyz |
 
 Git branches used so far: `claude/dreamy-pasteur-du9fm3` (up to v29), `claude/upbeat-hypatia-cht3ou` (v30+) — repo `krissen44/claude-cloud`.
 
