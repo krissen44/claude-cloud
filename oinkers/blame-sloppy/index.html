@@ -134,7 +134,7 @@ tr:nth-child(1) td:first-child{font-family:var(--fd);color:#d39b00;font-size:20p
 
   <div id="hud" class="hidden">
     <div class="pill" id="hScore"><small>Score</small><b>0</b></div>
-    <div class="pill" id="hTime"><small>Time</small><b>60</b></div>
+    <div class="pill" id="hTime"><small>Level 1</small><b>60</b></div>
     <div class="pill" id="hCombo"><small>Combo</small><b>x1</b></div>
     <div id="hudBtns">
       <button class="ibtn" id="bPause" aria-label="Pause">II</button>
@@ -159,7 +159,7 @@ tr:nth-child(1) td:first-child{font-family:var(--fd);color:#d39b00;font-size:20p
         <li><span class="ico"><span class="cdl g"></span></span><span><b class="g-t">Green candle +10 / +25 / +50</b><br>Bigger candles pay more, but move faster. Hit greens in a row for a combo up to x5.</span></li>
         <li><span class="ico"><span class="cdl r"></span></span><span><b class="r-t">Red candle −10 / −25 / −50</b><br>Bigger red, bigger pain. Breaks your combo.</span></li>
         <li><span class="ico"><img src="assets/sloppy.png" alt=""></span><span><b class="p-t">Sloppy +500</b><br>Rare. Hops around like a maniac. A hit earns an OINK.</span></li>
-        <li><span class="ico"><img src="assets/sack.png" alt=""></span><span><b>Missed?</b><br>Blame Sloppy. 60 seconds, unlimited sacks.</span></li>
+        <li><span class="ico"><img src="assets/sack.png" alt=""></span><span><b>Missed?</b><br>Blame Sloppy. 60 seconds, unlimited sacks, and every 15 seconds it gets harder.</span></li>
       </ul>
       <p class="ctrl"><b>Aim:</b> drag back and let go to sling, or just tap where the sack should fly. Keyboard: <kbd>←</kbd> <kbd>→</kbd> aim, <kbd>↑</kbd> <kbd>↓</kbd> power, <kbd>Space</kbd> throw, <kbd>P</kbd> pause, <kbd>M</kbd> sound.</p>
       <div class="row">
@@ -239,11 +239,21 @@ const CFG = {
   COMBO_MAX: 5,                    // highest combo multiplier
   COOLDOWN: 0.26,                  // seconds between throws
   FRENZY_AT: 10,                   // last N seconds = frenzy
+  LEVEL_EVERY: 15,                 // every N seconds the round gets one level harder
+  // Difficulty per level. speed = candle speed, green = share of green candles, life = how long a candle
+  // stays, extra = candles on screen at once, hop = pause between Sloppy's hops, stay = how long Sloppy stays.
+  LEVELS: [
+    { speed: 1.00, green: .60, life: 1.00, extra: 0, hop: 1.00, stay: 1.00 },
+    { speed: 1.25, green: .53, life: .88, extra: 0, hop: .80, stay: .90 },
+    { speed: 1.50, green: .47, life: .76, extra: 1, hop: .65, stay: .80 },
+    { speed: 1.80, green: .42, life: .65, extra: 1, hop: .50, stay: .70 },
+  ],
 };
 
 const LINES = {
   green: ['PUMP!', 'GREEN!', 'TO THE MOON!', 'NICE!', 'BULLISH!', 'JUICY!', 'BIG GREEN!'],
   red: ['REKT!', 'RED ALERT!', 'DUMPED!', 'OOF!', 'SELL-OFF!', 'OUCH!', 'WRONG COLOR!'],
+  level: ['Sloppy is getting annoyed', 'The candles had coffee', 'Now Sloppy blames YOU', 'Maximum chaos'],
   taunt: ['Not my fault!', 'Catch me!', 'Oink oink!', "Wasn't me!", 'Too slow!', 'Nice try!', 'Wen hit?'],
   excuse: [
     'Missed a lot? Blame Sloppy.',
@@ -298,6 +308,14 @@ const AU = {
     this.mus = c.createGain(); this.mus.gain.value = .16; this.mus.connect(this.out);
     const len = c.sampleRate; this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
     const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.loadOink();
+  },
+  /* Real pig grunt: CC0 recording (see README), decoded once the audio context exists. */
+  oinkRaw: null, oinkBuf: null,
+  loadOink() {
+    if (!this.ctx || !this.oinkRaw || this.oinkBuf) return;
+    const raw = this.oinkRaw; this.oinkRaw = null;
+    try { this.ctx.decodeAudioData(raw, b => { this.oinkBuf = b; }, () => {}); } catch (e) { /* keep the synth */ }
   },
   setMuted(m) { this.muted = m; store.set('bs_muted', m); if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, .02); },
   env(g, t, a, peak, d) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); },
@@ -318,6 +336,16 @@ const AU = {
   /* The star of the show: a cartoon pig grunt. Sawtooth "voice" with a fast
      square-wave tremolo for the throaty rattle, pushed through two nasal formants. */
   oink(pitch = 1) {
+    const c = this.ctx; if (!c) return;
+    if (this.oinkBuf) {                      // the real thing
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = this.oinkBuf; s.playbackRate.value = pitch; g.gain.value = 1.4;
+      s.connect(g); g.connect(this.sfx); s.start(); return;
+    }
+    this.synthOink(pitch);
+  },
+  /* Fallback if the recording can't load (e.g. opened as a local file). */
+  synthOink(pitch = 1) {
     const c = this.ctx; if (!c) return; const now = c.currentTime;
     const grunt = (t, dur, f0, fPeak, f1, vol) => {
       const o = c.createOscillator(); o.type = 'sawtooth';
@@ -352,6 +380,7 @@ const AU = {
   stretch() { this.tone('triangle', 140, 230, .12, .05); },
   beep(hi) { this.tone('square', hi ? 1320 : 660, hi ? 1320 : 660, hi ? .35 : .12, .14); },
   whistle() { this.tone('sine', 1500, 1500, .14, .2); this.tone('sine', 1500, 1500, .5, .22, .18); },
+  levelUp() { [392, 523, 659].forEach((f, i) => this.tone('triangle', f, f * 1.02, .12, .2, i * .07)); this.tone('sawtooth', 220, 880, .3, .06, .05); },
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.tone('square', f, f, .14, .13, i * .09)); },
 
   /* ---- tiny looping chiptune (C – G – Am – F) ---- */
@@ -493,12 +522,12 @@ const G = {
   t: 0, timeLeft: CFG.ROUND, countT: 0,
   score: 0, streak: 0, bestStreak: 0, throws: 0, hits: 0, greens: 0, reds: 0, sloppyHits: 0,
   candles: [], sacks: [], parts: [], texts: [], bubbles: [], clouds: [],
-  sloppy: null, nextSloppy: 3, spawnT: 0, cool: 0, reload: 1,
+  sloppy: null, level: 0, nextSloppy: 3, spawnT: 0, cool: 0, reload: 1,
   shake: 0, slow: 0, flash: 0, frenzy: false, banner: null, gid: '', submitted: false,
   drag: null, pointer: { x: 0, y: 0 },
   kAim: { ang: 90, pow: .72, on: false }, keys: {},
 };
-const diff = () => G.mode === 'play' ? clamp(1 - G.timeLeft / CFG.ROUND, 0, 1) : .15;
+const lvl = () => CFG.LEVELS[G.mode === 'menu' ? 0 : G.level] || CFG.LEVELS[0];
 const mult = () => Math.max(1, Math.min(CFG.COMBO_MAX, G.streak));
 
 /* ---------------- Candles ---------------- */
@@ -513,10 +542,10 @@ function spawnCandle() {
   const [w, h, wick] = CSIZE[size].map(v => v * U);
   const yTop = L.top + h / 2 + wick, yBot = L.bot - h / 2 - wick;
   G.candles.push({
-    col: pick(free), size, w, h, wick, green: Math.random() < .56,
+    col: pick(free), size, w, h, wick, green: Math.random() < lvl().green,
     y: rand(yTop, yBot), dir: Math.random() < .5 ? -1 : 1,
-    speed: CSPEED[size] * U * (1 + .55 * diff()) * (G.frenzy ? 1.3 : 1) * rand(.85, 1.15),
-    age: 0, life: rand(4.5, 8.5), state: 'in', k: 0, sq: 0, blink: rand(1, 4), wob: rand(0, 6),
+    speed: CSPEED[size] * U * lvl().speed * (G.frenzy ? 1.15 : 1) * rand(.85, 1.15),
+    age: 0, life: rand(4.5, 8.5) * lvl().life, state: 'in', k: 0, sq: 0, blink: rand(1, 4), wob: rand(0, 6),
   });
 }
 const colX = c => L.x0 + (c.col + .5) * (L.x1 - L.x0) / L.cols;
@@ -536,7 +565,7 @@ function updateCandles(dt) {
     else if (c.state === 'hit') { c.k -= dt / .16; }
   }
   G.candles = G.candles.filter(c => c.k > 0 || c.state === 'in');
-  const want = clamp(L.cols - 1, 3, 7) + (G.frenzy ? 1 : 0);
+  const want = clamp(L.cols - 1, 3, 7) + lvl().extra + (G.frenzy ? 1 : 0);
   G.spawnT -= dt;
   if (G.spawnT <= 0 && G.candles.filter(c => c.state !== 'hit' && c.state !== 'out').length < want) {
     spawnCandle(); G.spawnT = rand(.2, .8);
@@ -584,14 +613,14 @@ function spawnSloppy() {
   const left = Math.random() < .5;
   const s = G.sloppy = {
     x: left ? -60 * U : W + 60 * U, y: rand(L.top, L.bot) , baseY: 0, vyDrift: rand(40, 80) * U * (Math.random() < .5 ? -1 : 1),
-    state: 'enter', t: 0, life: rand(5.2, 7), hop: null, hopCD: 0, bob: 0, sq: 0, rot: 0, hatOff: false,
+    state: 'enter', t: 0, life: rand(5.2, 7) * lvl().stay, hop: null, hopCD: 0, bob: 0, sq: 0, rot: 0, hatOff: false,
     taunt: rand(1, 2.2), vx: 0, vy: 0, vr: 0,
   };
   hopTo(s, rand(L.x0 + 80 * U, L.x1 - 80 * U), rand(L.top + 70 * U, L.bot - 50 * U));
   if (G.mode === 'play') { setBanner('SLOPPY SPOTTED!', '#ff6fa8'); AU.slide(); }
 }
 function hopTo(s, x1, y1) {
-  s.hop = { x0: s.x, y0: s.y, x1, y1, t: 0, dur: rand(.32, .5), h: rand(50, 120) * U };
+  s.hop = { x0: s.x, y0: s.y, x1, y1, t: 0, dur: rand(.32, .5) * (.7 + .3 * lvl().hop), h: rand(50, 120) * U };
   if (G.mode === 'play' && Math.random() < .4) AU.boing();
 }
 function sloppySize() { return { w: SPR.w * L.px, h: (SPR.h + SPR.legs) * L.px }; }
@@ -616,7 +645,7 @@ function updateSloppy(dt) {
     s.rot = Math.sin(Math.PI * p) * .3 * Math.sign(h.x1 - h.x0);
     if (p >= 1) {
       s.hop = null; s.baseY = s.y; s.sq = 1; s.rot = 0; s.bob = 0;
-      s.hopCD = rand(.4, 1) * (1 - .35 * diff());
+      s.hopCD = rand(.4, 1) * lvl().hop;
       if (s.state === 'enter') s.state = 'live';
       else if (s.state === 'leave') { endSloppy(); return; }
     }
@@ -748,7 +777,7 @@ function hitSloppy(s) {
   setBanner('SLOPPY GOT SACKED!', '#ffd23f');
   burst(sl.x, sl.y, 70, ['#ff6fa8', '#ffd23f', '#1fc46b', '#4aa3ff', '#ffffff', '#ff4757'], 'confetti');
   burst(sl.x, sl.y, 14, ['#ffd23f'], 'star');
-  AU.oink(rand(.95, 1.1)); AU.fanfare();
+  AU.oink(rand(.9, 1.12)); AU.fanfare();
   G.shake = 16; G.slow = .7; G.flash = .18;
 }
 function miss(s) {
@@ -942,9 +971,11 @@ function update(dt, rdt) {
   }
   if (G.mode === 'play') {
     G.timeLeft -= rdt;
+    const nl = Math.min(CFG.LEVELS.length - 1, Math.floor((CFG.ROUND - G.timeLeft) / CFG.LEVEL_EVERY));
+    if (nl > G.level) levelUp(nl);
     if (!G.frenzy && G.timeLeft <= CFG.FRENZY_AT) {
       G.frenzy = true; AU.fast = true; setBanner('FRENZY!', '#ff4757'); $('#hTime').classList.add('hot');
-      for (const c of G.candles) c.speed *= 1.3;
+      for (const c of G.candles) c.speed *= 1.15;
     }
     const sec = Math.ceil(G.timeLeft);
     if (sec <= 5 && sec > 0 && sec !== G.lastBeep) { G.lastBeep = sec; AU.beep(false); }
@@ -1008,14 +1039,26 @@ function startGame() {
   AU.init(); AU.startMusic(); AU.fast = false;
   Object.assign(G, { mode: 'count', countT: 3, timeLeft: CFG.ROUND, score: 0, streak: 0, bestStreak: 0, throws: 0, hits: 0, greens: 0,
     reds: 0, sloppyHits: 0, sacks: [], texts: [], bubbles: [], banner: null, sloppy: null, nextSloppy: rand(7, 10), frenzy: false,
-    gid: hex(12), submitted: false, lastBeep: 99, paused: false, reload: 1, cool: 0 });
+    level: 0, gid: hex(12), submitted: false, lastBeep: 99, paused: false, reload: 1, cool: 0 });
   G.kAim.on = false;
   hud.score = hud.time = hud.combo = null;
+  hudLevel();
   $('#hTime').classList.remove('hot');
   showScreen(null); $('#hud').classList.remove('hidden');
   showCount('3'); AU.beep(false);
 }
 
+function levelUp(n) {
+  const k = CFG.LEVELS[n].speed / CFG.LEVELS[G.level].speed;
+  for (const c of G.candles) c.speed *= k;      // candles already on screen speed up too
+  G.level = n; hudLevel();
+  setBanner(`LEVEL ${n + 1}!`, '#ffd23f');
+  G.texts = G.texts.filter(t => !t.lvl);
+  floatText(W / 2, L.top + 92 * U, LINES.level[n - 1] || pick(LINES.level), '#ffffff', 22, 1.8);
+  G.texts[G.texts.length - 1].lvl = true;
+  AU.levelUp();
+}
+function hudLevel() { $('#hTime small').textContent = 'Level ' + (G.level + 1); }
 function rankTitle(score) {
   if (score < 0) return "Sloppy's Accountant";
   if (score < 100) return 'Sack Rookie';
@@ -1187,11 +1230,12 @@ resize();
 Promise.all([
   loadImg('sloppy', 'assets/sloppy.png'), loadImg('sloppyNoHat', 'assets/sloppy-nohat.png'),
   loadImg('sloppyHat', 'assets/sloppy-hat.png'), loadImg('sack', 'assets/sack.png'),
+  fetch('assets/oink.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { AU.oinkRaw = b; AU.loadOink(); } }).catch(() => {}),
   document.fonts ? document.fonts.load(`40px ${FD}`).catch(() => {}) : null,
 ]).then(() => { buildBackground(); });
 requestAnimationFrame(frame);
 if (matchMedia('(pointer:fine)').matches) $('#bPlay').focus({ preventScroll: true });
-window.__BS = G;   // handy for debugging in the console
+window.__BS = G; window.__BSAU = AU;   // handy for debugging in the console
 })();
 </script>
 </body>
