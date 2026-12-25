@@ -220,7 +220,7 @@ async function recordOnce(query, dir, music){
       "-ss", Math.max(0, (tStart - tAudio) / 1000).toFixed(3), "-i", path.join(dir, "audio.webm"),
       "-t", dur.toFixed(3), "-map", "0:v", "-map", "1:a", "-vf", "fps=30,scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
       "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-      "-af", "loudnorm=I=-14:TP=-2:LRA=11,aresample=48000,alimiter=limit=0.8:level=0", "-movflags", "+faststart", mp4]);
+      "-af", "loudnorm=I=-13.5:TP=-2:LRA=11,aresample=48000,alimiter=limit=0.68:level=0", "-movflags", "+faststart", mp4]);
     execFileSync(FF, ["-y", "-loglevel", "error", "-ss", Math.min(2.2, dur / 3).toFixed(2), "-i", mp4, "-frames:v", "1", "-q:v", "3", jpg]);
     return {...info, mp4, jpg, seconds: +dur.toFixed(1), fps: +(seq.length / dur).toFixed(1)};
   } finally { await ctx.close().catch(() => {}); }

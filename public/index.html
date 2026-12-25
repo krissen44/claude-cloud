@@ -4067,10 +4067,11 @@ const fxHash = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265
 function fxNoise(x, y){ const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a*a*(3 - 2*a), v = b*b*(3 - 2*b), m = (p, q, t) => p + (q - p)*t; return m(m(fxHash(i, j), fxHash(i + 1, j), u), m(fxHash(i, j + 1), fxHash(i + 1, j + 1), u), v); }
 // flames around a dog: tongues torn by rising noise, four flat colours. The tall ones burn behind the dog, a low row in front of it
 function drawFlame(c, m, W, tall, seed){
-  const t = m.life/m.max, u = FXU, f = feet(m.side), X = Math.round(f.x/u), Y = Math.round((f.y + (tall > 40 ? -2 : 5))/u), H = Math.round(tall*Math.min(1, (1 - t)*6)*Math.min(1, t*2.6)); c.globalAlpha = 1;
+  const t = m.life/m.max, u = FXU, f = feet(m.side), X = Math.round(f.x/u), Y = Math.round((f.y + (tall > 40 ? -2 : 5))/u) + 3, H = Math.round(tall*Math.min(1, (1 - t)*6)*Math.min(1, t*2.6)); c.globalAlpha = 1;
   for (let y = 0; y < H; y++){ const h = y/H, sway = Math.sin(y*.1 - fxNow*.15 + seed)*h*5, half = W*Math.pow(1 - h, .6)*Math.min(1, .84 + y*.04); let c0 = '', q0 = 0;
     for (let q = -W - 8; q <= W + 9; q++){ const d = Math.abs(q - sway)/(half + 1), n = fxNoise(q*.15 + seed*9, y*.07 + fxNow*.17) - .5, v = 1 - d*d*d - h*.75 + n*(.7 + h*1.5);
-      const col = v < .18 || q > W + 8 ? '' : v < .32 ? '#a8261a' : v < .56 ? '#ec5a1c' : v < .86 ? '#ffa62a' : v < 1.12 ? '#ffd24a' : '#fff0b0';
+      const low = 1 + 5*fxNoise(q*.28 + seed*4, 3) + Math.pow(Math.abs(q)/W, 4)*4;            // the foot of the fire is ragged and rounded, not a straight cut
+      const col = v < .18 || q > W + 8 || y < low - 1 ? '' : y < low ? '#ec5a1c' : v < .32 ? '#a8261a' : v < .56 ? '#ec5a1c' : v < .86 ? '#ffa62a' : v < 1.12 ? '#ffd24a' : '#fff0b0';
       if (col !== c0){ if (c0){ c.fillStyle = c0; c.fillRect((X + q0)*u, (Y - y)*u, (q - q0)*u, u); } c0 = col; q0 = q; } } }
 }
 function drawMark(m){
@@ -4340,8 +4341,10 @@ function floatTxt(side, cls, txt){
   const p = anchor(side), d = document.createElement('div');
   d.className = 'float '+cls; d.textContent = txt;
   const low = /dmgN/.test(cls); d.style.left = (p.x + (low ? (side === 'l' ? -58 : 26) : -24))+'px'; d.style.top = (p.y - (low ? 46 : 34))+'px';
-  st.appendChild(d); setTimeout(()=>d.remove(), 1300);
+  st.appendChild(d); keepIn(st, d); setTimeout(()=>d.remove(), 1300);
 }
+// a long word near the edge moves inward instead of being cut off
+function keepIn(st, d){ const w = d.offsetWidth*1.08, max = st.clientWidth - 8; d.style.left = Math.max(8, Math.min(max - w, d.offsetLeft)) + 'px'; }
 /* ---- signature moves: every ability gets its own look ----
    A fighter carries at most one active ability, so the one it just used is
    f.actives[0]. Styles are keyed by ability id / effect; the engine is not
@@ -4446,7 +4449,7 @@ function pixIcon(icon){
 }
 function itemPop(side, icon){ const p = anchor(side), el = fighterEl(side), w = el ? el.getBoundingClientRect().width : 190;
   domFx(`<img class="itempop" alt="" src="${pixIcon(icon)}" style="width:${20*FXU}px;height:${20*FXU}px">`, p.x - 10*FXU, p.y - w*.55, 1050); }
-function comic(side, txt, cls){ const p = hitPoint(side); document.querySelectorAll('.stage .sayb.' + side).forEach(b => b.remove()); domFx(`<div class="comic ${cls || ''}">${esc(txt)}</div>`, p.x - 28, p.y - 78, 820); }
+function comic(side, txt, cls){ const p = hitPoint(side); document.querySelectorAll('.stage .sayb.' + side).forEach(b => b.remove()); domFx(`<div class="comic ${cls || ''}">${esc(txt)}</div>`, p.x - 28, p.y - 78, 820); const d = document.querySelector('.stage')?.lastElementChild; if (d) keepIn(d.parentNode, d); }
 function biteMarks(side, big){
   const p = hitPoint(side); let d = '';
   for (let i = 0; i < 5; i++){ const a = Math.PI*(.15 + i*.175), x = 30 - Math.cos(a)*24;

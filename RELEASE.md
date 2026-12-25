@@ -4,7 +4,26 @@ Changes collect here during the week and go live together when the new week star
 Live (backup 2 Nov): game **v39** (uploaded for the week of 26 Oct: rules v2, bond 20, weekly badges, Dash gates —
 Rocket Dash open since 1 Nov) + website v39. Shorts factory daily on GitHub Actions.
 
-## v41 — for Monday 28 Dec: living fights and a new Rocket Dash → `bark-arena-game-v41-komplett.zip`
+## v42 — for Monday 28 Dec: one pixel look everywhere → `bark-arena-game-v42-komplett.zip` + `scrappyxrp-website-v42.zip`
+Replaces the v41 package (contains v40, v40.1 and v41).
+- **Why** (owner, 25 Dec): rework the project with the new skills; "Posen und Rest umsetzen" after the pose sample.
+- **1 Poses**: dogs crouch, leap, bite, flinch, bark and go down in real pixel poses built from the NFT's own picture
+  (`PoseKit`, checked on dogs covering all traits). Legendaries only lean and fall. Whole-step scaling only.
+- **2 Fight effects** in the dogs' pixel grid: teeth, fire, shield, hits, stars, weather, plates.
+- **3 Clips**: dogs 240 px (6 device px per dog pixel at 1080×1920), arena up to the top edge, link pill
+  `scrappyxrp.fun/barkarena` always on screen in both cuts, recorder at the native 1080×1920 (no more upscaling), retry when
+  Chrome's audio recorder doesn't start, BT.709 colour tags, limiter.
+- **4 Dash**: rocket, planets, asteroids, explosion in pixel art; real sleigh crash (sleigh breaks, dog lands in the snow);
+  result card 1.2 s after a crash. Default look Sleigh 1–27 Dec, Rocket from 28 Dec (no env needed); Sleigh stays selectable.
+- **5 Tempo and texts**: clearer wind-up and impact, bigger names, bars, numbers.
+- **Website** (`barkarena/index.html`): the Dash section shows Rocket again from 28 Dec; the Advent calendar with
+  the claim buttons stays below it until 7 January.
+- **Not changed**: rules, balance, scores, saves, wallet sign-in. `//@engine` and `//@dash` are byte-identical to v41.
+- Known: `dash-gate.mjs` fails since 1 Dec by date (tests the time before the opening). Not tested on real phones.
+- Upload: 1) game ZIP via Node.js → "Neue Dateien hochladen", restart. 2) website ZIP into `public_html/`, unpack.
+- The Shorts factory runs from the repo's default branch: its new recorder needs this branch there (owner's OK first).
+
+## v41 — (in v42) living fights and a new Rocket Dash → `bark-arena-game-v41-komplett.zip`
 - **Why** (owner, 25 Dec): "a complete game update for Bark Arena and the normal Dash … better animations, more realistic".
 - **Fights**: the dogs are alive (breathing, blinking, head/ears/tail on springs), lit by the scene, with cast shadows
   and wet reflections; weather with depth per scene; real shock waves, fangs, branching lightning, energy shield, fire;
