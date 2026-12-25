@@ -6,11 +6,20 @@ const PoseKit = (() => {
   const W = 96, PAD = 16, N = W + PAD * 2, NECK = 61;
   const INK = 0xff1c1a1a, TEETH = 0xffffffff, THROAT = 0xff281470, TONGUE = 0xff9a80f2, solid = c => (c >>> 24) > 127;
   const HELD = /in-mouth|joint|cigarette/, COVER = /laser|glass|goggle|zombie|dollar|heart|third|glow|cry/;
+  // the shared body's left and right edge, rows 36–88: whatever lies outside on the ground, or shoots out of the eyes, is not body
+  const EL = [21,20,20,20,20,20,20,20,21,21,21,23,23,23,24,25,25,26,27,32,33,34,33,33,32,32,32,31,31,31,30,30,29,29,29,28,28,28,28,28,28,28,29,28,28,27,27,27,27,28,29,34,35];
+  const ER = [73,74,74,74,74,74,74,74,73,73,73,71,71,71,70,69,69,68,67,62,61,61,62,62,62,63,63,64,64,64,65,65,66,66,67,72,72,73,73,73,73,73,73,72,72,71,70,69,67,66,66,60,59];
   function make(src, traits, legendary){
     const T = (traits || []).join(' '), eyesTrait = (T.match(/eyes-[\w-]+/) || [''])[0], muz = (T.match(/muzzle-[\w-]+/) || [''])[0];
     const canMouth = !legendary && !HELD.test(muz), canEyes = !legendary && !COVER.test(eyesTrait), low = /moustache|beard/.test(muz) ? 3 : 0;
-    const keepEyes = /wink|sleepy|closed|side/.test(eyesTrait), cut = 51 + low, item = /ground-item/.test(T) ? (x, y) => x < 30 && y > 70 : () => false;
-    const at = (x, y) => x < 0 || y < 0 || x >= W || y >= W || item(x, y) ? 0 : src[y * W + x];
+    const keepEyes = /wink|sleepy|closed|side/.test(eyesTrait), cut = 51 + low, item = /ground-item/.test(T) ? (x, y) => y > 64 && x < (EL[y - 36] || 30) : () => false, beam = /laser/.test(eyesTrait) ? (x, y) => y >= 36 && y < 74 && x > ER[y - 36] + 1 : () => false, aura = /glow|aura/.test(T.replace(eyesTrait, ''));
+    // what floats around the dog (bubbles, hearts, sparkles, a halo, Zzz) is not part of the body: every piece stays whole —
+    // beside the head it goes with the head, lower down it stays where it is
+    const part = new Int16Array(W * W).fill(-1), loose = []; if (!legendary) for (let s = 0; s < W * W; s++){ if (part[s] >= 0 || !solid(src[s]) || item(s % W, s / W | 0)) continue; const ray = beam(s % W, s / W | 0);
+      const id = loose.length, st = [s], px = []; part[s] = id; let y1 = 0, body = false; while (st.length){ const i = st.pop(), X = i % W, Y = i / W | 0; px.push(i); y1 = Math.max(y1, Y); if (X > 38 && X < 58 && Y > 64 && Y < 84) body = true;
+        for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++){ const a = X + dx, b = Y + dy, j = b * W + a; if (a >= 0 && b >= 0 && a < W && b < W && part[j] < 0 && solid(src[j]) && !item(a, b) && beam(a, b) === ray){ part[j] = id; st.push(j); } } }
+      loose.push({px, head: ray || y1 < 58, body}); }
+    const at = (x, y) => x < 0 || y < 0 || x >= W || y >= W || item(x, y) || (part[y * W + x] >= 0 && !loose[part[y * W + x]].body) ? 0 : src[y * W + x];
     const furAt = (x, y) => { for (let r = 0; r < 9; r++) for (const [a, b] of [[x, y - r], [x - r, y], [x + r, y], [x, y + r]]){ const c = at(a, b); if (solid(c) && (c & 255) + (c >>> 8 & 255) + (c >>> 16 & 255) > 110) return c; } return INK; };
     function frame(o){
       if (legendary) o = {lean: (o.lean || 0) * .6, trail: (o.trail || 0) * .6, hy: o.hy, lie: o.lie};      // hand-made bodies: only lean, nod and fall
@@ -51,7 +60,8 @@ const PoseKit = (() => {
       } else if (o.clench && canMouth){                            // jaws shut on the target: a row of teeth
         for (let j = 0; j < 5; j++) for (let x = 41; x < 54; x++){ const rim = j === 0 || j === 4 || x === 41 || x === 53; if ((j === 0 || j === 4) && (x === 41 || x === 53)) continue; H(x, 51 + j + low, rim || j === 2 || (x - 41) % 3 === 0 ? INK : TEETH); }
       }
-      if (o.drop || lean || trail || jaw || o.hx || o.hy) seal(out, PAD + hy - jaw + 40, PAD + top + 8);
+      if (!aura && (o.drop || lean || trail || jaw || o.hx || o.hy)) seal(out, PAD + hy - jaw + 40, PAD + top + 8);
+      for (const l of loose) if (!l.body) for (const i of l.px) put(i % W + (l.head ? hx : 0), (i / W | 0) + (l.head ? hy - jaw : 0), src[i]);
       return o.lie ? lie(out) : out;
     }
     // where parts were moved apart, the silhouette gets its black outline back (cheeks, jaw, neck)
