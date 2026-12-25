@@ -74,7 +74,7 @@ const pz = await (await fetch(U + "/api/admin/dash/prize?key=adm", {method: "POS
 ok(pz.error === "not_in_treasury", "prize needs a treasury piece (" + pz.error + ")");
 
 // --- browser
-const br = await chromium.launch({executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"});
+const br = await chromium.launch({executablePath: process.env.CHROMIUM || undefined});
 const page = async (vp, path, who) => {
   const p = await (await br.newContext({viewport: vp, hasTouch: vp.width < 500})).newPage();
   p.errs = []; p.on("pageerror", x => p.errs.push(x.message));

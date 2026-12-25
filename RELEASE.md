@@ -4,6 +4,21 @@ Changes collect here during the week and go live together when the new week star
 Live (backup 2 Nov): game **v39** (uploaded for the week of 26 Oct: rules v2, bond 20, weekly badges, Dash gates —
 Rocket Dash open since 1 Nov) + website v39. Shorts factory daily on GitHub Actions.
 
+## v41 — for Monday 28 Dec: living fights and a new Rocket Dash → `bark-arena-game-v41-komplett.zip`
+- **Why** (owner, 25 Dec): "a complete game update for Bark Arena and the normal Dash … better animations, more realistic".
+- **Fights**: the dogs are alive (breathing, blinking, head/ears/tail on springs), lit by the scene, with cast shadows
+  and wet reflections; weather with depth per scene; real shock waves, fangs, branching lightning, energy shield, fire;
+  camera shake and zoom, hit stop, slow motion at the KO, the loser falls over. TV and Shorts use the same engine.
+- **Rocket Dash**: shaded, turning asteroids and comets, moon with craters, turning earth, ringed planet, metal ship that
+  banks, engine fire and smoke, glass dome with the dog leaning in it, spinning coins, honeycomb shield, weathered moon
+  bases with searchlights, dishes, steam, beacons; explosion on a crash; the hangar card shows the live scene.
+- **Not changed**: rules, balance, scores. The `//@engine` and `//@dash` sections are byte-identical to v40.1.
+- Reduced motion: no new effects, the old still look.
+- Checked: hitflash, bite, fight-fuzz, tv, clipcold, clipview, v30, v32, v35, v36 (alone), v37, card, dash, dash-guest,
+  standalone build. `dash-gate.mjs` fails since 1 Dec by date (it tests the time before the opening; same on v40.1).
+- Upload: whole game ZIP via Node.js → "Neue Dateien hochladen", restart. Contains v40 + v40.1. Website unchanged.
+- Optional env: `DASH_THEME=rocket` makes Rocket the default look again now that Advent is over.
+
 ## v40.1 — for Monday 7 Dec: the sleigh stays visible → `bark-arena-game-v40.1-komplett.zip`
 - **Why** (owner, 4 Dec, screenshot): in Sleigh Dash only a thin red bar sat under the dog: the sleigh and the sack were
   missing, the bits drawn live (seat, lights, glow) were there.

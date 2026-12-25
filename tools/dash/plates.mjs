@@ -1,10 +1,10 @@
 // Paints the Scrappy Dash background plates (pixel art, 1 px = 1 game pixel) into public/art/dash-*.png:
-//   dash-<skin>-sky.png  480×300  the sky (sleigh: night, aurora, moon · rocket: nebula, galaxy, ringed planet)
+//   dash-<skin>-sky.png  480×300  the sky (sleigh: night, aurora, moon · rocket: nebula, galaxy)
 //   dash-<skin>-far.png  480×150  far layer, tiles sideways (snowy mountains + pine forest · lunar ridges)
 //   dash-<skin>-mid.png  480×170  mid layer, tiles sideways (old town with church · moon base domes and antennas)
 // Seeded, so every run paints the same pictures. Owners may replace them with their own art of the same size.
 // Usage: node tools/dash/plates.mjs [outdir]   (needs Playwright's Chromium; CHROMIUM=path optional)
-import { chromium } from "../test/node_modules/playwright/index.mjs";
+import { chromium } from "playwright";
 import fs from "node:fs";
 const OUT = process.argv[2] || new URL("../../public/art/", import.meta.url).pathname;
 
@@ -221,14 +221,7 @@ const painter = () => {
     // a small spiral galaxy
     const gx = 150, gy = 70;
     for (let i = 0; i < 900; i++){ const arm = i % 2, t = r() * 4.2, rad = t * 6 + r() * 3, a = t + arm * Math.PI; put(P, gx + Math.cos(a) * rad * 1.6, gy + Math.sin(a) * rad * .7, hex(rad < 6 ? '#fff4d6' : '#c9b5ff'), rad < 6 ? 200 : 90); }
-    // a ringed planet (back ring, ball, front ring)
-    const px = 84, py = 128, pr = 18, PL = ['#f2b27a', '#d8875a', '#a85d45', '#6e3a33'].map(hex);
-    const ring = (front) => { for (let a = 0; a < Math.PI * 2; a += .004){ const rx = Math.cos(a) * 34, ry = Math.sin(a) * 8; if ((ry > 0) !== front) continue;
-      for (let k = 0; k < 3; k++) put(P, px + rx * (1 + k * .06), py + ry * (1 + k * .06) - 2, hex(k === 1 ? '#f7e0b0' : '#c9a77a'), 220); } };
-    ring(false);
-    for (let y = -pr; y <= pr; y++) for (let x = -pr; x <= pr; x++){ const d = Math.hypot(x, y); if (d > pr) continue;
-      const lit = (-x * .6 - y * .4) / pr, band = Math.sin((y + x * .2) * .7) > .4; let k = lit > .3 ? 0 : lit > -.15 ? 1 : lit > -.5 ? 2 : 3; if (band && k < 3) k++; if (d > pr - 1) k = Math.min(3, k + 1); put(P, px + x, py + y, PL[k]); }
-    ring(true);
+    // (the ringed planet, moon and earth are drawn live by the game since v41: dashSpace)
     return png(P);
   }
   function rocketFar(){

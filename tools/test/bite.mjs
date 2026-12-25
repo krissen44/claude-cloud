@@ -16,8 +16,8 @@ await p.evaluate(() => { const c = DATA.fighters.filter(f => f.rarity === 'Commo
 await p.waitForFunction(() => !busy, null, {timeout: 8000});
 await p.evaluate(() => { E.hp = E.maxHp = 40; C.bite.miss_chance_saved = C.bite.miss_chance; C.bite.miss_chance = 0; resolve({type:"bite"}, {type:"taunt"}); window.__ev = JSON.stringify(ev); play(); });
 console.log("ev:", await p.evaluate(() => window.__ev));
-await p.waitForFunction(() => document.querySelector(".chomp"), null, {timeout: 5000, polling: 10});
-const tA = Date.now(); console.log("chomp in DOM:", await p.evaluate(() => !!document.querySelector(".chomp"))); await shot(`${S}/sp/bh-1.png`); console.log("shot ms", Date.now() - tA);
+await p.waitForFunction(() => marks.some(m => m.k === "fang"), null, {timeout: 5000, polling: 10});
+const tA = Date.now(); console.log("bite effect on screen:", await p.evaluate(() => !!marks.some(m => m.k === "fang"))); await shot(`${S}/sp/bh-1.png`); console.log("shot ms", Date.now() - tA);
 await p.waitForTimeout(120); await shot(`${S}/sp/bh-2.png`);
 await p.waitForTimeout(200); await shot(`${S}/sp/bh-3.png`);
 const i = 3;

@@ -55,7 +55,7 @@ ok(k.carry && k.carry[id(3900)] && k.carry[id(3900)].lvl === 5, "save uploaded b
 k = await call(WD, "/me/kennel?fresh=1");
 ok(k.carry && k.carry[id(3950)] && k.carry[id(3950)].lvl === 7, "a wrong Bond-1 entry from the first fix version is repaired (bond 7 from the old save)");
 // in the browser: B signs in and sees bond 6 + a note
-const br = await chromium.launch({executablePath: process.env.CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"});
+const br = await chromium.launch({executablePath: process.env.CHROMIUM || undefined});
 const p = await (await br.newContext({viewport: {width: 1000, height: 900}})).newPage();
 const errs = []; p.on("pageerror", e => errs.push(e.message));
 await p.route(u => !u.href.startsWith("http://127.0.0.1"), r => r.abort());
