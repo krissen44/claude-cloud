@@ -150,9 +150,13 @@ function captions(yt, tt){
 // ---- recording: frames from Chrome's screencast + the page's WebAudio, muxed by ffmpeg
 const br = await chromium.launch({executablePath: process.env.CHROMIUM || undefined, args: ["--autoplay-policy=no-user-gesture-required"]});
 fs.mkdirSync(WORK, {recursive: true});
+// now and then Chrome's recorder never starts (no first audio packet): give up after 10 s and open the clip again
 async function record(query, dir, music){
+  for (let i = 1; ; i++) try { return await recordOnce(query, dir, music); } catch (e) { if (i >= 3) throw e; log("again:", String(e.message).split("\n")[0]); }
+}
+async function recordOnce(query, dir, music){
   fs.rmSync(dir, {recursive: true, force: true}); fs.mkdirSync(dir, {recursive: true});
-  const ctx = await br.newContext({viewport: {width: 450, height: 800}, deviceScaleFactor: 1.6});
+  const ctx = await br.newContext({viewport: {width: 450, height: 800}, deviceScaleFactor: 2.4});
   try {
     await ctx.addInitScript(() => {                 // everything that plays to the speakers also plays into a recorder
       const orig = AudioNode.prototype.connect;
@@ -165,11 +169,15 @@ async function record(query, dir, music){
     pg.on("pageerror", e => log("page:", e.message));
     await pg.goto(`${GAME}/clip?${query}`, {waitUntil: "load", timeout: 60000});
     await pg.waitForFunction(() => typeof CLIP === "object" && CLIP.state === "ready", null, {timeout: 120000});
+    // Mythic/Legendary fighters wait hidden ('inbound') for an entrance that a cold-open clip never plays: on game builds
+    // before the fix (v34.2) one dog stayed invisible in every such Short (owner, 24 Oct). Keep both dogs visible.
+    await pg.addStyleTag({content: ".fighter.inbound > .rig, .fighter.inbound > .shd, .fighter.inbound > .lglo, .fighter.inbound > .mglo { visibility: visible !important }"});
     const info = await pg.evaluate(() => ({hook: CLIP.hook, hookId: CLIP.hookId || null, fmt: CLIP.fmt || "", stats: CLIP.stats, rep: {kind: CLIP.rep.kind, stage: CLIP.rep.stage,
       P: {who: CLIP.rep.P.who || null, lvl: CLIP.rep.P.lvl, def: {name: CLIP.rep.P.def.name, rarity: CLIP.rep.P.def.rarity, token: CLIP.rep.P.def.token}},
       E: {who: CLIP.rep.E.who || null, lvl: CLIP.rep.E.lvl, def: {name: CLIP.rep.E.def.name, rarity: CLIP.rep.E.def.rarity, token: CLIP.rep.E.def.token}}}}));
     await pg.evaluate(() => { S.unlock(); if (!S.on) S.toggle(); S.click(); });       // wakes the audio graph
-    const tAudio = await pg.evaluate(() => new Promise(res => {
+    const tAudio = await pg.evaluate(() => new Promise((res, rej) => {
+      setTimeout(() => rej(new Error("audio recorder did not start")), 10000);
       const rec = new MediaRecorder(window.__ac.__msd.stream, {mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 160000});
       window.__chunks = []; window.__rec = rec; rec.ondataavailable = e => window.__chunks.push(e.data);
       rec.onstart = () => res(Date.now()); rec.start(250);
@@ -188,7 +196,7 @@ async function record(query, dir, music){
       fs.writeFileSync(file, Buffer.from(f.data, "base64")); frames.push({t: f.metadata.timestamp * 1000, file});
       try { await cdp.send("Page.screencastFrameAck", {sessionId: f.sessionId}); } catch {}
     });
-    await cdp.send("Page.startScreencast", {format: "jpeg", quality: 90, maxWidth: 720, maxHeight: 1280, everyNthFrame: 1});
+    await cdp.send("Page.startScreencast", {format: "jpeg", quality: 90, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1});
     await pg.waitForTimeout(400);
     const tStart = Date.now();
     await pg.evaluate(() => CLIP.go());
@@ -210,9 +218,9 @@ async function record(query, dir, music){
     const dur = (tEnd - tStart) / 1000, mp4 = path.join(dir, "clip.mp4"), jpg = path.join(dir, "thumb.jpg");
     execFileSync(FF, ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", path.join(dir, "list.txt"),
       "-ss", Math.max(0, (tStart - tAudio) / 1000).toFixed(3), "-i", path.join(dir, "audio.webm"),
-      "-t", dur.toFixed(3), "-map", "0:v", "-map", "1:a", "-vf", "fps=30,scale=1080:1920:flags=lanczos,format=yuv420p",
+      "-t", dur.toFixed(3), "-map", "0:v", "-map", "1:a", "-vf", "fps=30,scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
       "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-      "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-movflags", "+faststart", mp4]);
+      "-af", "loudnorm=I=-13.5:TP=-2:LRA=11,aresample=48000,alimiter=limit=0.68:level=0", "-movflags", "+faststart", mp4]);
     execFileSync(FF, ["-y", "-loglevel", "error", "-ss", Math.min(2.2, dur / 3).toFixed(2), "-i", mp4, "-frames:v", "1", "-q:v", "3", jpg]);
     return {...info, mp4, jpg, seconds: +dur.toFixed(1), fps: +(seq.length / dur).toFixed(1)};
   } finally { await ctx.close().catch(() => {}); }
