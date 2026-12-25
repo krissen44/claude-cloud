@@ -647,9 +647,12 @@ body.tv .stage{flex:1;height:auto;border:0;border-radius:0}body.tv .snd{display:
 .tvurl{font:13px 'Press Start 2P',monospace;color:#fff;margin:6px 0 0}
 /* Shorts clip (/clip): 450×800 CSS px; apps cover the top ~8 % and bottom ~20 % */
 body.clip #app{background:linear-gradient(180deg,#0e1726 0%,#132544 55%,#0e1726 100%)}
-body.clip .stage{flex:none;height:450px}
-body.clip .fighter{width:212px;bottom:70px}body.clip .fighter img{width:212px;height:212px}
-body.clip .fighter.left{left:2px}body.clip .fighter.right{right:2px}
+/* v42: the arena reaches from the top edge down to the names, the title lies over its sky; dogs 240 px = whole steps (6×) at 1080 px */
+body.clip .stage{flex:none;height:540px;margin-top:-178px;border:0;border-radius:0}
+body.clip .stage::before{content:"";position:absolute;inset:0 0 auto;height:210px;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(9,16,32,.86) 0 62%,rgba(9,16,32,.55) 62% 78%,rgba(9,16,32,.25) 78% 100%)}
+body.clip .fighter{width:240px;bottom:44px}body.clip .fighter img{width:240px;height:240px}
+body.clip .fighter.left{left:-12px}body.clip .fighter.right{right:-12px}body.clip .hud{top:180px;z-index:5}
+body.clip .cliptop,body.clip .cliphook{position:relative;z-index:6}
 .cliptop{height:60px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:9px 'Press Start 2P',monospace;color:#7fa3cc;letter-spacing:1px}
 .cliphook{height:118px;display:flex;align-items:center;justify-content:center;padding:0 58px 0 22px;text-align:center}
 .cliphook b{font:900 29px/1.18 system-ui,'Noto Color Emoji',sans-serif;color:#fff;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.6);animation:hookin .5s cubic-bezier(.2,1.5,.4,1) both}
@@ -657,7 +660,7 @@ body.clip .fighter.left{left:2px}body.clip .fighter.right{right:2px}
 .cliphook.long b{font-size:25px}.cliphook.xlong b{font-size:21px}
 /* cold-open clips: one big line (≤ 5 words), a zoom on the decisive round, a freeze, a quick rewind, the question at the end */
 .cliphook.big b{font-size:38px;line-height:1.08;letter-spacing:.5px;text-transform:uppercase}.cliphook.big.long b{font-size:33px}.cliphook.big.xlong b{font-size:28px}
-body.clip .fighter{transition:scale .55s cubic-bezier(.2,.8,.3,1)}body.clip .stage.clipzoom .fighter{scale:1.13}
+body.clip .fighter{transition:translate .4s cubic-bezier(.2,.8,.3,1)}body.clip .stage.clipzoom .fighter.left{translate:15px 0}body.clip .stage.clipzoom .fighter.right{translate:-15px 0}
 body.clip .stage.clipfreeze{filter:saturate(1.25) contrast(1.08)}
 .cliprw{position:fixed;left:0;right:0;top:44%;z-index:97;text-align:center;font:900 30px system-ui,sans-serif;color:#fff;
   text-shadow:0 3px 0 #000,0 0 22px rgba(0,0,0,.7);animation:hookin .3s cubic-bezier(.2,1.5,.4,1) both;background:rgba(7,13,28,.45);padding:14px 0}
@@ -666,8 +669,9 @@ body.clip .stage.clipfreeze{filter:saturate(1.25) contrast(1.08)}
 .cliplow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:10px 16px 0}
 .cliplow i{font:12px 'Press Start 2P',monospace;color:#ffd95e;font-style:normal}
 .clipwho b{display:block;font-size:17px;line-height:1.2}.clipwho span{font-size:12px;color:#bcd3ec}.clipwho.r{text-align:right}
-.clipfoot{margin-top:auto;padding:0 0 96px;text-align:center;font-size:12px;color:#5f80a8;letter-spacing:1px}
-body.clip .hud{width:44%}
+.clipfoot{padding:8px 0 0;text-align:center}.clipfoot b{display:inline-block;font:12px 'Press Start 2P',monospace;color:#0e1726;background:#ffd54a;padding:9px 12px;box-shadow:0 3px 0 #a86c06}
+.clipfoot.on b{animation:clipurl .5s steps(4) 3 alternate}@keyframes clipurl{to{background:#fff6c2;transform:translateY(-3px)}}
+body.clip .hud{width:46%}body.clip .nm{font-size:13px}body.clip .nm .rar{display:none}body.clip .bar{height:18px}body.clip .hpn{font-size:12px}body.clip .float{font-size:22px}body.clip .comic.big{font-size:24px}
 .clipplay{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(7,13,28,.55);
   border:0;color:#fff;cursor:pointer;font:800 18px system-ui,sans-serif}
 .clipplay span{width:96px;height:96px;border-radius:50%;background:#ffd54a;color:#0e1726;display:flex;align-items:center;justify-content:center;font-size:42px;
@@ -678,7 +682,7 @@ body.clip .hud{width:44%}
 .clipend{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:60px 24px 170px;
   text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 40%,#2a5ea8 0%,#122a52 55%,#070d1c 100%);animation:tvin .45s ease-out}
 .clipend .ce1{font:800 21px/1.3 system-ui,sans-serif;color:#cfe6ff}
-.clipend .ce2 img{width:150px;height:150px;image-rendering:pixelated;margin:6px}
+.clipend .ce2 img{width:192px;height:192px;margin:0 -12px!important;image-rendering:pixelated;margin:6px}
 .clipend .ce2 img:last-child{transform:scaleX(-1)}
 .clipend .ce3{font:900 34px/1.1 system-ui,'Noto Color Emoji',sans-serif;color:#ffd54a;text-shadow:0 0 22px #ff9d00,4px 4px 0 #7a4a00;animation:hookin .6s .2s both}
 .clipend .ce4{font:800 19px system-ui,sans-serif;padding:8px 16px;border:2px solid #fff;border-radius:999px}
@@ -6338,8 +6342,10 @@ const DASH_SKIN = {
 function dashTheme(){
   try { const q = new URLSearchParams(location.search).get('dash'); if (DASH_SKIN[q] && !DASH.qskin){ DASH.qskin = true; DASH.skin = q; } } catch(e){}
   if (DASH_SKIN[DASH.skin]) return DASH.skin;
-  return (DASH.board && DASH_SKIN[DASH.board.theme] && DASH.board.theme) || (dashSkinOpen('sleigh') ? 'sleigh' : 'rocket');
+  return (DASH.board && DASH_SKIN[DASH.board.theme] && DASH.board.theme) || (dashSkinOpen('sleigh') && !dashAfterXmas() ? 'sleigh' : 'rocket');
 }
+// from 28 December until the next Advent the Rocket leads again (same rule as the server); the Sleigh stays a tap away
+function dashAfterXmas(){ const d = dashOpensOf('sleigh'); return !!d && Date.now() >= Date.parse(d + 'T00:00:00Z') + 27 * 864e5; }
 function dashSave(){
   const d = SAVE.data;
   if (!d.dash) d.dash = {best: 0, runs: 0, day: '', xp: 0};
@@ -6492,7 +6498,7 @@ function dashHeroRun(dog){
   const loop = now => {
     if (!cv.isConnected || DASH.g) return;
     if (!DASH_RM || !W0) requestAnimationFrame(loop);
-    if (cv.clientWidth !== W0){ W0 = cv.clientWidth || 480; const r = Math.min(2, devicePixelRatio || 1); cv.width = W0 * r; cv.height = cv.width * DASH_H / 480; G.ctx.setTransform(cv.width / 480, 0, 0, cv.width / 480, 0, 0); }
+    if (cv.clientWidth !== W0){ W0 = cv.clientWidth || 480; const k = dashScale(W0, 480); cv.width = 480 * k; cv.height = DASH_H * k; G.ctx.setTransform(k, 0, 0, k, 0, 0); }
     const dt = Math.min(1 / 30, (now - last) / 1000); last = now; acc += dt;
     for (; acc >= DASH_TICK; acc -= DASH_TICK){
       let top = 170; for (const h of G.houses) if (h.x < 250 && h.x + h.w > 70) top = Math.min(top, h.top - h.ch);
@@ -6614,10 +6620,11 @@ function dashPlay(dog){
   };
   G.raf = requestAnimationFrame(loop);
 }
+// screen pixels per world pixel: 2 or 4, so a dog pixel (half a world pixel) is whole too
+const dashScale = (w, W) => (w || W) * Math.min(2, window.devicePixelRatio || 1) / W > 2.2 ? 4 : 2;
 function dashSize(G){
-  const r = Math.min(2, window.devicePixelRatio || 1), w = G.cv.clientWidth || DASH_W;
-  G.cv.width = Math.round(w * r); G.cv.height = Math.round(w * r * DASH_H / DASH_W);
-  G.ctx.setTransform(G.cv.width / DASH_W, 0, 0, G.cv.height / DASH_H, 0, 0);
+  const k = dashScale(G.cv.clientWidth, DASH_W);
+  G.cv.width = DASH_W * k; G.cv.height = DASH_H * k; G.ctx.setTransform(k, 0, 0, k, 0, 0);
   G.ctx.imageSmoothingEnabled = false;
 }
 function dashReset(G, seed){
@@ -6843,6 +6850,7 @@ function dashOver(G){
     dashBoom(G, DASH_PX, G.y, true); dashChunks(G, DASH_PX, G.y, 26, ['#e6ebf3', '#a5afc0', '#d9312c', '#59647a'], 230);
     G.wreck = {x: DASH_PX + 2, y: Math.min(G.y - 14, DASH_H - 30), x0: DASH_PX, y0: G.y, vx: drand(14, 34), vy: -150, r: 0, vr: drand(2.5, 4.5), at: G.t0 || 0};
   }
+  else dashSleighCrash(G);
   for (let i = 0; i < 18; i++) G.fx.push({k: 'spark', x: DASH_PX, y: G.y, vx: drand(-120, 120), vy: drand(-200, 0), t: 0, c: i % 3 ? '#ffb74d' : '#fff'});
   const sv = dashSave(), score = dashFinal(G);
   const before = Math.max(sv.best, (DASH.board && DASH.board.today && DASH.board.today.mine && DASH.board.today.mine.best) || 0);
@@ -6894,6 +6902,8 @@ function dashOverlay(G){
   const ov = document.getElementById('dashOv'); if (!ov) return;
   const K = G.K;
   if (G.state === 'run'){ ov.innerHTML = ''; ov.className = 'dashov'; return; }
+  const hold = G.state === 'over' && !DASH_RM ? 1200 - (Date.now() - G.overAt) : 0;      // first the crash, then the card
+  if (hold > 0){ clearTimeout(G.ovT); G.ovT = setTimeout(() => { if (DASH.g === G && G.state === 'over') dashOverlay(G); }, hold); return; }
   ov.className = 'dashov on';
   if (G.state === 'ready' || G.state === 'pause'){
     ov.innerHTML = `<div class="dashcard"><div class="dashtitle sm">${K.icon} ${K.title}</div>
@@ -7135,13 +7145,42 @@ function dashMk(key, w, h, draw){
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.__x = c.getContext('2d');
   draw(x, w, h); return DASH_SPR[key] = c;
 }
+/* v42: the whole Dash world is painted on a small canvas (one canvas pixel = one plate pixel) and shown in whole steps, so
+   nothing smooth may land on it: dashPix turns a big smooth drawing into a small sprite with a short palette, dashGlow is
+   light in flat steps, dashDisc / dashRing / dashEll have hard pixel edges. */
+const DASH_BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], dashBay = (x, y) => (DASH_BY[(y & 3) * 4 + (x & 3)] + .5) / 16 - .5;
 function dashGlow(c, col, x, y, r, a, ry){
-  if (r <= 0 || a <= 0) return;
-  const g = dashMk('gl' + col, 48, 48, k => { const q = k.createRadialGradient(24, 24, 0, 24, 24, 24);
-    q.addColorStop(0, '#000'); q.addColorStop(.28, 'rgba(0,0,0,.55)'); q.addColorStop(.6, 'rgba(0,0,0,.16)'); q.addColorStop(1, 'rgba(0,0,0,0)');
-    k.fillStyle = q; k.fillRect(0, 0, 48, 48); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, 48, 48); });
-  c.globalAlpha = Math.min(1, a); c.drawImage(g, x - r, y - (ry || r), r * 2, (ry || r) * 2);
+  r = Math.round(r); ry = Math.round(ry || r); if (r < 1 || ry < 1 || a <= 0.02) return;
+  const g = dashMk('gl' + col + r + '_' + ry, r * 2, ry * 2, (k, w, h) => { const im = k.createImageData(w, h), LV = [0, .09, .2, .36, .58, .85, 1];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const d = Math.hypot((i + .5 - r) / r, (j + .5 - ry) / ry), v = Math.max(0, 1 - d) * 6 + dashBay(i, j) * .34; im.data[(j * w + i) * 4 + 3] = 255 * LV[Math.max(0, Math.min(6, Math.floor(v + .25)))]; }
+    k.putImageData(im, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, w, h); });
+  c.globalAlpha = Math.min(1, Math.round(a * 12) / 12 || .06); c.drawImage(g, Math.round(x) - r, Math.round(y) - ry);
 }
+function dashDisc(c, col, x, y, r){ r = Math.max(1, Math.round(r * 2) / 2); const n = Math.ceil(r) * 2 + 1, m = n / 2;
+  c.drawImage(dashMk('ds' + col + r, n, n, k => { k.fillStyle = col; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (Math.hypot(i + .5 - m, j + .5 - m) <= r) k.fillRect(i, j, 1, 1); }), Math.round(x - m), Math.round(y - m)); }
+function dashEll(c, col, x, y, rx, ry){ c.fillStyle = col; const R = Math.round(ry); for (let j = -R; j <= R; j++){ const h = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / (ry + .4)) ** 2))); c.fillRect(Math.round(x) - h, Math.round(y) + j, h * 2 + 1, 1); } }
+function dashRing(c, col, x, y, r, w){ x = Math.round(x); y = Math.round(y); c.fillStyle = col; const R = Math.round(r), q = r - w; for (let j = -R; j <= R; j++){ const o = Math.round(Math.sqrt(Math.max(0, r * r - j * j))), i = Math.abs(j) < q ? Math.round(Math.sqrt(q * q - j * j)) : 0;
+    if (!i) c.fillRect(x - o, y + j, o * 2 + 1, 1); else { const n = Math.max(1, o - i); c.fillRect(x - o, y + j, n, 1); c.fillRect(x + o - n + 1, y + j, n, 1); } } }
+const DASH_PAL = {};
+function dashPalette(px, n){                          // median cut: the box with the widest colour range is split until there are n
+  let B = [px]; while (B.length < n){ let bi = -1, bc = 0, bw = 0; B.forEach((b, i) => { if (b.length < 2) return; for (let q = 0; q < 3; q++){ let lo = 255, hi = 0; for (const p of b){ if (p[q] < lo) lo = p[q]; if (p[q] > hi) hi = p[q]; } const w = (hi - lo) * Math.sqrt(Math.sqrt(b.length)); if (w > bw){ bw = w; bi = i; bc = q; } } });
+    if (bi < 0) break; const b = B[bi].sort((a, z) => a[bc] - z[bc]), m = b.length >> 1; B.splice(bi, 1, b.slice(0, m), b.slice(m)); }
+  return B.filter(b => b.length).map(b => [0, 1, 2].map(q => Math.round(b.reduce((t, p) => t + p[q], 0) / b.length)));
+}
+// draw(x, W, H) paints at `sc` times the size; o.pal shares one palette between pictures, o.see keeps glass see-through in steps
+function dashPix(key, w, h, n, draw, o = {}){
+  return dashMk('px' + key, w, h, x => {
+    const sc = o.sc || 4, b = document.createElement('canvas'); b.width = w * sc; b.height = h * sc; const k = b.getContext('2d', {willReadFrequently: true}); k.imageSmoothingEnabled = true; k.imageSmoothingQuality = 'high'; draw(k, b.width, b.height);
+    const D = k.getImageData(0, 0, b.width, b.height).data, im = x.createImageData(w, h), d = im.data, P = [];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ let R = 0, G = 0, B = 0, A = 0; for (let v = 0; v < sc; v++) for (let u = 0; u < sc; u++){ const q = ((j * sc + v) * w * sc + i * sc + u) * 4, a = D[q + 3]; R += D[q] * a; G += D[q + 1] * a; B += D[q + 2] * a; A += a; }
+      const q = (j * w + i) * 4, al = A / (255 * sc * sc); if (!A) continue; d[q] = R / A; d[q + 1] = G / A; d[q + 2] = B / A; d[q + 3] = o.see ? Math.round(al * 5) * 51 : al >= .5 ? 255 : 0; if (d[q + 3]) P.push([d[q], d[q + 1], d[q + 2]]); }
+    const pk = o.pal || key, pal = DASH_PAL[pk] || (DASH_PAL[pk] = dashPalette(P, n));
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const q = (j * w + i) * 4; if (!d[q + 3]) continue; const t = dashBay(i, j) * 9; let best = pal[0], bd = 1e9; for (const p of pal){ const e = (p[0] - d[q] - t) ** 2 + (p[1] - d[q + 1] - t) ** 2 + (p[2] - d[q + 2] - t) ** 2; if (e < bd){ bd = e; best = p; } } d[q] = best[0]; d[q + 1] = best[1]; d[q + 2] = best[2]; }
+    x.putImageData(im, 0, 0); });
+}
+// the pilot's NFT at its own 96 pixels; the Dash shows it at half a world pixel each (whole screen pixels, never blurred)
+function dashDog96(G){ const k = 'dog' + G.img.src.length + G.img.src.slice(-60); return dashMk(k, 96, 96, x => { x.imageSmoothingEnabled = false; x.drawImage(G.img, 0, 0, 96, 96); }); }
+function dashDomeDog(G){ return dashMk('domed' + G.img.src.length + G.img.src.slice(-60), 72, 72, x => { const disc = col => { x.fillStyle = col; for (let j = 0; j < 72; j++){ const h = Math.round(Math.sqrt(Math.max(0, 34 * 34 - (j - 35.5) ** 2))); if (h) x.fillRect(36 - h, j, h * 2, 1); } }; disc('#000'); x.globalCompositeOperation = 'source-in'; x.drawImage(dashDog96(G), -12, -4); x.globalCompositeOperation = 'destination-over'; disc('rgba(16,30,64,.45)'); }); }
 // value noise in 3-D (0–1) and a few octaves of it
 const dashH3 = (x, y, z) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 function dashN3(x, y, z){
@@ -7223,7 +7262,12 @@ const dashHexes = () => dashMk('hexes', 240, 240, x => {                // the s
 const dashPut = (G, p) => { if (G.fx.length < 340) G.fx.push(p); };
 function dashVis(G, dt){
   G.shake = Math.max(0, (G.shake || 0) - dt * 1.7);
-  if (G.th !== 'rocket') return;
+  if (G.th !== 'rocket'){
+    const w = G.wreck; if (!w || !w.bits) return;
+    w.vy += 800 * dt; w.x += w.vx * dt; w.y += w.vy * dt; const fl = DASH_H - 26;
+    if (w.y > fl && w.vy > 0){ w.y = fl; w.vx = w.vy = 0; if (!w.down){ w.down = G.t0; for (let i = 0; i < 14; i++) G.fx.push({k: 'smoke', x: w.x + drand(-18, 18), y: DASH_H - 8, vx: drand(-90, 90), vy: drand(-110, -20), t: 0, life: drand(.4, .9), r: drand(3, 7), c: '#f4f8ff', drag: 2}); } }
+    for (const b of w.bits){ b.vy += 330 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; if (b.y > DASH_H - 8 && b.vy > 0){ b.y = DASH_H - 8; b.vy *= -.4; b.vx *= .6; b.vr *= .5; if (Math.abs(b.vy) < 30){ b.vy = 0; b.vr = 0; } } }
+    return; }
   const V = G.vis || (G.vis = {thr: .3, tilt: 0, tv: 0, lean: 0, lv: 0, rcs: 0}), run = G.state === 'run', vy = run ? G.vy : 0, thrust = run && G.hold;
   V.thr += ((thrust ? 1 : .3) - V.thr) * Math.min(1, dt * 12);
   V.tv += ((Math.max(-.34, Math.min(.36, vy / 850)) - V.tilt) * 130 - V.tv * 15) * dt; V.tilt += V.tv * dt;            // banking swings a little past
@@ -7251,82 +7295,84 @@ function dashChunks(G, x, y, n, cols, v){
   for (let i = 0; i < n; i++) G.fx.push({k: 'chunk', x: x + drand(-7, 7), y: y + drand(-6, 6), vx: drand(-v, v), vy: drand(-v, v * .45), t: 0, life: drand(.7, 1.5), r: drand(1.6, 4.2), a: drand(0, 6), w: drand(-9, 9), c: cols[i % cols.length], n: 5 + i % 3, sd: i});
 }
 // deep sky over the plate: drifting nebula light, streaming stars, a cratered moon that grows, the turning earth, haze between the layers
+function dashHaze(c, col, y0, a){ const h = DASH_H - y0; c.drawImage(dashMk('hz' + col + y0 + a, 480, h, (k, w) => { const im = k.createImageData(w, h), v = parseInt(col.slice(1), 16); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const q = (j * w + i) * 4, t = Math.max(0, Math.min(6, Math.floor(j / h * 6 + dashBay(i, j) * .4 + .5))) / 6; im.data[q] = v >> 16; im.data[q + 1] = v >> 8 & 255; im.data[q + 2] = v & 255; im.data[q + 3] = 255 * a * t; } k.putImageData(im, 0, 0); }), 0, y0); }
+function dashShoot(G, c){
+  const p = G.shoot.t / .9, sx = G.shoot.x - p * 140, sy = G.shoot.y + p * 60;
+  for (let i = 0; i < 14; i++){ c.globalAlpha = (1 - p) * (1 - i / 14); c.fillStyle = i < 2 ? '#fff' : '#cfe8ff'; c.fillRect(Math.round(sx + i * 3.5), Math.round(sy - i * 1.5), 2, 2); }
+  c.globalAlpha = 1;
+}
 function dashSpace(G, c, ART, T){
-  const W = DASH_W, H = DASH_H, sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true;
+  const W = DASH_W, H = DASH_H;
   c.globalCompositeOperation = 'lighter';
-  for (const [x, y, r, col, p] of [[.3, .2, 150, '#7a2fd0', 0], [.75, .5, 170, '#1f5fd8', 2], [.5, .35, 120, '#d03a90', 4]]) dashGlow(c, col, ((x * W - G.dist * .012) % (W + 300) + W + 300) % (W + 300) - 150, y * H, r, .13 + .05 * Math.sin(T * .5 + p), r * .6);
+  for (const [x, y, r, col, p] of [[.3, .2, 150, '#7a2fd0', 0], [.75, .5, 170, '#1f5fd8', 2], [.5, .35, 120, '#d03a90', 4]]) dashGlow(c, col, ((x * W - G.dist * .012) % (W + 300) + W + 300) % (W + 300) - 150, y * H, r, .17, r * .6);
   if (!G.star3) G.star3 = Array.from({length: 70}, () => ({x: Math.random() * W, y: Math.random() * H * .8, d: Math.random() ** 2, p: Math.random() * 6}));
-  for (const s of G.star3){ const x = ((s.x - G.dist * (.015 + s.d * .3)) % W + W) % W, l = 1 + (G.state === 'run' ? s.d * G.v * .045 : 0); c.globalAlpha = (.35 + s.d * .5) * (.7 + .3 * Math.sin(T * 3 + s.p)); c.fillStyle = s.p > 5 ? '#ffd9b0' : s.p > 4 ? '#b9d4ff' : '#ffffff'; c.fillRect(x, s.y, l, .7 + s.d); }
-  const m = 30 + Math.min(70, G.dist / 600), mx = W - 70, my = 70; dashGlow(c, '#cdd6ff', mx, my, m * 1.9, .3);
-  const ey = 60 + Math.min(60, G.dist / 300); dashGlow(c, '#4aa3ff', 60, ey, 34, .5);
+  for (const s of G.star3){ const x = ((s.x - G.dist * (.015 + s.d * .3)) % W + W) % W, l = 1 + Math.round(G.state === 'run' ? s.d * G.v * .045 : 0); c.globalAlpha = (.35 + s.d * .5) * (.7 + .3 * Math.sin(T * 3 + s.p)); c.fillStyle = s.p > 5 ? '#ffd9b0' : s.p > 4 ? '#b9d4ff' : '#ffffff'; c.fillRect(Math.round(x), Math.round(s.y), l, 1); }
+  const m = Math.round(15 + Math.min(35, G.dist / 1200)) * 2, mx = W - 70, my = 70; dashGlow(c, '#cdd6ff', mx, my, m * 1.7, .3);
+  const ey = Math.round(60 + Math.min(60, G.dist / 300)); dashGlow(c, '#4aa3ff', 60, ey, 32, .5);
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-  c.drawImage(dashMoon(), mx - m, my - m, m * 2, m * 2); c.drawImage(dashEarth(Math.floor(T * 1.4) % 60), 60 - 18, ey - 18, 36, 36);
-  const px = ((W * .72 - G.dist * .008) % (W + 160) + W + 160) % (W + 160) - 60, py = 140;       // the ringed planet: back of the ring, ball with its shadow band, front of the ring
-  const ring = (a0, a1) => { for (const [r, w, col, al] of [[32, 3.4, '#d9b48a', .55], [27, 2.6, '#f2d9b0', .75], [36, 1.2, '#b08a6a', .45]]){ c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.ellipse(px, py, r, r * .24, -.22, a0, a1); c.stroke(); } c.globalAlpha = 1; };
-  ring(3.14, 6.28); c.drawImage(dashSaturn(), px - 17, py - 17, 34, 34); ring(0, 3.14);
-  if (G.shoot){ const p = G.shoot.t / .9, sx = G.shoot.x - p * 170, sy = G.shoot.y + p * 66, g = c.createLinearGradient(sx, sy, sx + 62, sy - 24); g.addColorStop(0, '#ffffff'); g.addColorStop(1, 'rgba(150,200,255,0)'); c.globalAlpha = Math.sin(p * 3.14); c.strokeStyle = g; c.lineWidth = 1.4; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 62, sy - 24); c.stroke(); c.globalAlpha = 1; }
-  c.imageSmoothingEnabled = false;
-  const haze = (y0, col, a) => { const g = c.createLinearGradient(0, y0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, col); c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, y0, W, H - y0); c.globalAlpha = 1; };
-  dashTile(c, ART.far, G.dist * .06, H - 178); haze(H - 150, '#5a49b8', .5);
-  c.globalCompositeOperation = 'lighter';                               // searchlights sweeping from the base
-  for (let i = 0; i < 3; i++){ const x = ((i * 260 + 90 - G.dist * .2) % 780 + 780) % 780 - 120, a = -1.57 + Math.sin(T * .45 + i * 2.1) * .55, g = c.createRadialGradient(x, H - 60, 0, x, H - 60, 210); g.addColorStop(0, 'rgba(150,200,255,.22)'); g.addColorStop(1, 'rgba(150,200,255,0)');
-    c.fillStyle = g; c.beginPath(); c.moveTo(x, H - 60); c.lineTo(x + Math.cos(a - .07) * 210, H - 60 + Math.sin(a - .07) * 210); c.lineTo(x + Math.cos(a + .07) * 210, H - 60 + Math.sin(a + .07) * 210); c.fill(); }
-  c.globalCompositeOperation = 'source-over';
-  dashTile(c, ART.mid, G.dist * .2, H - 164); haze(H - 110, '#2b2470', .55); c.imageSmoothingEnabled = sm;
+  c.drawImage(dashPix('moon' + m, m * 2, m * 2, 11, (k, w) => k.drawImage(dashMoon(), 0, 0, w, w), {pal: 'moon', sc: 1}), mx - m, my - m);
+  const ei = Math.floor(T * 1.4) % 60; c.drawImage(dashPix('earth' + ei, 36, 36, 14, (k, w) => k.drawImage(dashEarth(ei), 0, 0, w, w), {pal: 'earth', sc: 2}), 60 - 18, ey - 18);
+  const px = Math.round(((W * .72 - G.dist * .008) % (W + 160) + W + 160) % (W + 160) - 60), py = 140;       // the ringed planet: back of the ring, ball with its shadow band, front of the ring
+  const ring = (n, a0, a1) => c.drawImage(dashPix('ring' + n, 84, 40, 5, k => { k.scale(4, 4); for (const [r, w, col] of [[32, 3.4, '#8f7358'], [27, 2.6, '#d8bd94'], [37, 1.4, '#6b523f']]){ k.strokeStyle = col; k.lineWidth = w; k.beginPath(); k.ellipse(42, 20, r, r * .24, -.22, a0, a1); k.stroke(); } }, {pal: 'ring'}), px - 42, py - 20);
+  ring('b', 3.14, 6.28); c.drawImage(dashPix('saturn', 34, 34, 10, (k, w) => k.drawImage(dashSaturn(), 0, 0, w, w), {sc: 3}), px - 17, py - 17); ring('f', 0, 3.14);
+  if (G.shoot) dashShoot(G, c);
+  dashTile(c, ART.far, G.dist * .06, H - 178); dashHaze(c, '#5a49b8', H - 150, .5);
+  c.globalCompositeOperation = 'lighter'; c.fillStyle = '#96c8ff';                               // searchlights sweeping from the base: straight beams in four flat steps
+  for (let i = 0; i < 3; i++){ const x = ((i * 260 + 90 - G.dist * .2) % 780 + 780) % 780 - 120, a = -1.57 + Math.sin(T * .45 + i * 2.1) * .55, t0 = Math.tan(a + 1.57 - .07), t1 = Math.tan(a + 1.57 + .07), L = Math.round(210 * Math.cos(a + 1.57));
+    for (let j = 0; j < L; j += 2){ c.globalAlpha = .2 - .05 * Math.floor(j / L * 4); const l = Math.round(x + t0 * j); c.fillRect(l, H - 62 - j, Math.max(1, Math.round(x + t1 * j) - l), 2); } }
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  dashTile(c, ART.mid, G.dist * .2, H - 164); dashHaze(c, '#2b2470', H - 110, .55);
 }
 // life on a moon base: a turning dish, steam from the vents, beacons with real light, the engine's glow on the roof
 function dashBaseLife(G, c, h, x, ct, T){
-  const cx = x + h.cx, k = Math.floor(h.win * 97), sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true;
-  if (h.w > 56){ const dx = x + (h.cx > h.w / 2 ? 13 : h.w - 13), a = Math.cos(T * .8 + k); c.fillStyle = '#8b95a8'; c.fillRect(dx - .7, h.top - 11, 1.4, 9); c.fillStyle = a > 0 ? '#dfe6f2' : '#8a94a8'; c.beginPath(); c.ellipse(dx, h.top - 13, Math.max(1.2, 6 * Math.abs(a)), 5.4, 0, 0, 7); c.fill();
-    c.fillStyle = 'rgba(30,40,60,.4)'; c.beginPath(); c.ellipse(dx + a, h.top - 13, Math.max(.6, 4 * Math.abs(a)), 3.8, 0, 0, 7); c.fill(); c.strokeStyle = '#c9d2e2'; c.lineWidth = .7; c.beginPath(); c.moveTo(dx, h.top - 13); c.lineTo(dx + a * 7, h.top - 13); c.stroke(); }
-  if (!h.tall && !(h.wants && !h.done) && k % 3) for (let i = 0; i < 5; i++){ const p = (T * .45 + i / 5 + h.win) % 1; dashGlow(c, '#aab4d8', cx + h.cw / 2 - p * p * 26 + Math.sin(p * 7 + i) * 2, ct - 4 - p * 34, 3 + p * 9, .34 * (1 - p)); }
+  const cx = x + h.cx, k = Math.floor(h.win * 97);
+  if (h.w > 56){ const dx = Math.round(x + (h.cx > h.w / 2 ? 13 : h.w - 13)), a = Math.cos(T * .8 + k), y = Math.round(h.top); c.fillStyle = '#8b95a8'; c.fillRect(dx, y - 11, 1, 9);
+    dashEll(c, '#39435a', dx, y - 13, Math.max(1, 6 * Math.abs(a)), 5); dashEll(c, a > 0 ? '#dfe6f2' : '#8a94a8', dx, y - 14, Math.max(1, 6 * Math.abs(a)), 4); dashEll(c, a > 0 ? '#aab4c8' : '#68738a', dx + a, y - 13, 3 * Math.abs(a), 2); c.fillStyle = '#c9d2e2'; const e = Math.round(a * 7); c.fillRect(Math.min(dx, dx + e), y - 13, Math.abs(e) + 1, 1); }
+  if (!h.tall && !(h.wants && !h.done) && k % 3) for (let i = 0; i < 5; i++){ const p = (T * .45 + i / 5 + h.win) % 1; c.globalAlpha = Math.ceil((1 - p) * 4) / 4 * .3; dashDisc(c, '#aab4d8', cx + h.cw / 2 - p * p * 26 + Math.sin(p * 7 + i) * 2, ct - 4 - p * 34, 2 + p * 5); }
   c.globalCompositeOperation = 'lighter';
-  if (h.tall){ const b = Math.pow(Math.max(0, Math.sin(T * 4 + k)), 3); dashGlow(c, '#ff3b3b', cx + h.cw / 2, ct - 4, 22, b * .9); dashGlow(c, '#ffd0c8', cx + h.cw / 2, ct - 4, 5, b); }
+  if (h.tall){ const b = Math.pow(Math.max(0, Math.sin(T * 4 + k)), 3); dashGlow(c, '#ff3b3b', cx + h.cw / 2, ct - 4, 22, b * .9); if (b > .3){ c.globalAlpha = 1; dashDisc(c, '#ffd0c8', cx + h.cw / 2, ct - 4, 1.5); } }
   const V = G.vis, d = h.top - G.y; if (V && !G.wreck && d > 0 && d < 120){ const gx = Math.max(x, Math.min(x + h.w, DASH_PX - 32)); if (Math.abs(gx - (DASH_PX - 32)) < 34) dashGlow(c, '#ff8a3a', gx, h.top + 1, 46 * V.thr + 8, (1 - d / 120) * .75 * V.thr, 9); }
-  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.imageSmoothingEnabled = sm;
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 }
+const dashRockPx = (v, r, n) => { const i = ((Math.round(r / 6.2832 * DASH_ROT) % DASH_ROT) + DASH_ROT) % DASH_ROT; return dashPix('rock' + v + '_' + i + '_' + n, n, n, 9, (k, w) => k.drawImage(dashRock(v, r), 0, 0, w, w), {pal: 'rock' + v}); };
 function dashFoe3(c, f, x, y, T){
-  const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; const v = Math.abs(Math.round(f.v)) % 3;
-  if (f.sky){ c.globalCompositeOperation = 'lighter'; dashGlow(c, '#ff7a30', x + 6, y, 30, .7, 20); dashGlow(c, '#ffe6b0', x, y, 17, .9); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.drawImage(dashRock(2, f.r * 2.2), x - 9, y - 9, 18, 18);
-    c.globalCompositeOperation = 'lighter'; dashGlow(c, '#ffb050', x - 4, y, 11, .6); }
-  else { c.globalAlpha = 1; c.drawImage(dashRock(v, f.r), x - 14, y - 14, 28, 28); }
-  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.imageSmoothingEnabled = sm;
+  const v = Math.abs(Math.round(f.v)) % 3; x = Math.round(x); y = Math.round(y);
+  if (f.sky){ c.globalCompositeOperation = 'lighter'; dashGlow(c, '#ff7a30', x + 6, y, 28, .7, 18); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    for (const [col, n, h] of [['#a8261a', 20, 9], ['#ec5a1c', 15, 7], ['#ffc04a', 9, 5]]) for (let j = -h; j <= h; j++){ const l = Math.round((n - Math.abs(j) * n / h) * (.75 + .35 * Math.sin(T * 23 + j * 2.1))); c.fillStyle = col; if (l > 0) c.fillRect(x + 1, y + j, l + 6, 1); }      // the burning coma
+    c.drawImage(dashRockPx(2, f.r * 2.2, 18), x - 9, y - 9); }
+  else { c.globalAlpha = 1; c.drawImage(dashRockPx(v, f.r, 28), x - 14, y - 14); }
 }
 // particles of the new kinds; true when drawn here
 function dashFx3(c, f, a, under){
-  if (f.k === 'smoke'){ if (!under) return true; const k = f.t / f.life; dashGlow(c, f.c, f.x, f.y, f.r * (1 + k * 2.6), .5 * a * Math.min(1, k * 6)); return true; }
-  if (f.k === 'flame'){ if (!under) return true; const k = f.t / f.life; c.globalCompositeOperation = 'lighter'; const col = f.cold ? (k < .4 ? '#dff4ff' : '#4a9bff') : k < .22 ? '#fff6d0' : k < .45 ? '#ffc04a' : k < .75 ? '#ff6a1e' : '#a02a12'; dashGlow(c, col, f.x, f.y, f.r * (1.15 - k * .55), Math.min(1, a * 1.2)); c.globalCompositeOperation = 'source-over'; return true; }
+  if (f.k === 'smoke'){ if (!under) return true; const k = f.t / f.life, r = f.r * (.7 + k * 1.3); c.globalAlpha = Math.ceil(a * 4) / 4 * .5; dashDisc(c, f.c, f.x, f.y, r); if (r > 3){ c.globalAlpha *= .35; dashDisc(c, '#ffffff', f.x - r * .25, f.y - r * .3, r * .55); } return true; }
+  if (f.k === 'flame'){ if (!under) return true; const k = f.t / f.life, r = f.r * (.85 - k * .72), C = f.cold ? ['#ffffff', '#9fdcff', '#4a9bff', '#2b57b8'] : ['#fff6d0', '#ffc04a', '#ff6a1e', '#a02a12'], i = k < .22 ? 0 : k < .45 ? 1 : k < .75 ? 2 : 3;      // a hot heart in a cooler rim
+    c.globalAlpha = 1; dashDisc(c, C[Math.min(3, i + 1)], f.x, f.y, r); if (r > 1.5 && i < 3) dashDisc(c, C[i], f.x, f.y, r * .6); return true; }
   if (under) return f.k === 'ring' || f.k === 'flashb' || f.k === 'chunk' || f.k === 'column';
-  if (f.k === 'ring'){ const k = f.t / f.life, r = f.r * (1 - (1 - k) ** 3); c.globalCompositeOperation = 'lighter'; c.strokeStyle = f.c; c.globalAlpha = a * .35; c.lineWidth = 9 * a; c.beginPath(); c.arc(f.x, f.y, r, 0, 7); c.stroke(); c.globalAlpha = a; c.lineWidth = .6 + 1.8 * a; c.stroke(); c.globalCompositeOperation = 'source-over'; return true; }
-  if (f.k === 'flashb'){ c.globalCompositeOperation = 'lighter'; dashGlow(c, f.c, f.x, f.y, f.r, a); dashGlow(c, '#ffffff', f.x, f.y, f.r * .45, a); c.globalCompositeOperation = 'source-over'; return true; }
-  if (f.k === 'column'){ const g = c.createLinearGradient(0, f.y - 90, 0, f.y); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, f.c); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * .7; c.fillStyle = g; const w = 18 * (.4 + a * .6); c.fillRect(f.x - w / 2, f.y - 90, w, 90); c.globalAlpha = a; c.fillRect(f.x - w / 6, f.y - 90, w / 3, 90); dashGlow(c, f.c, f.x, f.y, 34, a, 12); c.globalCompositeOperation = 'source-over'; return true; }
-  if (f.k === 'chunk'){ c.save(); c.globalAlpha = Math.min(1, a * 2.5); c.translate(f.x, f.y); c.rotate(f.a + f.w * f.t); for (const [o, col] of [[0, f.c], [.45, 'rgba(0,0,0,.38)']]){ c.fillStyle = col; c.beginPath(); for (let i = 0; i < f.n; i++){ const b = i / f.n * 6.28, r = f.r * (.7 + (f.sd * 7 + i * 13) % 10 / 18); c.lineTo(Math.cos(b) * r * (1 - o * .3), Math.sin(b) * r * (1 - o * .3) + o * f.r); } c.fill(); } c.restore(); return true; }
+  if (f.k === 'ring'){ const k = f.t / f.life, r = f.r * (1 - (1 - k) ** 3); c.globalAlpha = Math.ceil(a * 4) / 4; dashRing(c, f.c, f.x, f.y, r, 1 + 5 * a * a); return true; }
+  if (f.k === 'flashb'){ c.globalCompositeOperation = 'lighter'; dashGlow(c, f.c, f.x, f.y, f.r * .75, a * .5); c.globalCompositeOperation = 'source-over'; if (a > .45){ const x = Math.round(f.x), y = Math.round(f.y), R = Math.round(f.r * .55 * a); c.globalAlpha = 1; dashDisc(c, '#ffffff', x, y, f.r * .15 * a); c.fillStyle = '#ffffff'; for (let i = 0; i < R; i++){ const w = i < R * .4 ? 1 : 0; c.fillRect(x + i, y - w, 1, w * 2 + 1); c.fillRect(x - i, y - w, 1, w * 2 + 1); c.fillRect(x - w, y - i, w * 2 + 1, 1); c.fillRect(x - w, y + i, w * 2 + 1, 1); if (i < R * .55){ c.fillRect(x + i, y + i, 1, 1); c.fillRect(x - i, y - i, 1, 1); c.fillRect(x + i, y - i, 1, 1); c.fillRect(x - i, y + i, 1, 1); } } } return true; }
+  if (f.k === 'column'){ c.globalCompositeOperation = 'lighter'; c.fillStyle = f.c; const w = Math.round(9 * (.4 + a * .6)), x = Math.round(f.x), y = Math.round(f.y); for (let i = 0; i < 6; i++){ c.globalAlpha = a * (6 - i) / 9; c.fillRect(x - w, y - (i + 1) * 15, w * 2, 15); c.fillRect(x - Math.round(w / 3), y - (i + 1) * 15, Math.round(w / 1.5), 15); } dashGlow(c, f.c, f.x, f.y, 34, a, 12); c.globalCompositeOperation = 'source-over'; return true; }
+  if (f.k === 'chunk'){ c.globalAlpha = Math.min(1, a * 2.5); const n = Math.max(2, Math.round(f.r * 1.5)), t = Math.floor((f.a + f.w * f.t) / .785) & 1, x = Math.round(f.x), y = Math.round(f.y), w = t ? n + 1 : n, h = t ? Math.max(1, n - 1) : n; c.fillStyle = f.c; c.fillRect(x, y, w, h); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x, y + h - 1, w, 1); return true; }
   return false;
 }
-function dashDog3(G, c, r){                          // the dog in its glass dome, leaning with the ride
-  c.save(); c.beginPath(); c.arc(0, 0, 16.6, 0, 7); c.clip(); c.fillStyle = 'rgba(16,30,64,.35)'; c.fillRect(-17, -17, 34, 34); c.translate(0, 13); c.rotate(r); c.translate(0, -13);
-  if (G.img.complete && G.img.naturalWidth) c.drawImage(G.img, -15, -15.2, 30, 30); else { c.fillStyle = '#d7b98a'; c.fillRect(-9, -7, 18, 16); }
-  c.restore(); c.drawImage(dashDome(), -20, -20, 40, 40);
+// the dog in its glass dome, upright and sharp; `turn` = quarter turns while it tumbles
+function dashDog3(G, c, x, y, turn){
+  c.save(); c.translate(Math.round(x), Math.round(y)); if (turn) c.rotate(turn * Math.PI / 2);
+  if (G.img.complete && G.img.naturalWidth) c.drawImage(dashDomeDog(G), -18, -18, 36, 36); else { c.fillStyle = '#d7b98a'; c.fillRect(-9, -7, 18, 16); }
+  c.drawImage(dashPix('dome', 40, 40, 6, (k, w) => { k.drawImage(dashDome(), -w * .03, -w * .03, w * 1.06, w * 1.06); }, {see: true}), -20, -20); c.restore();
 }
 function dashRocketDraw(G, c, x, y, T){
-  const V = G.vis || {thr: .3, tilt: 0, lean: 0}, sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; c.globalAlpha = 1;
-  if (G.wreck){ const w = G.wreck; c.save(); c.translate(w.x, w.y); c.rotate(w.r); c.scale(.95, .95); dashDog3(G, c, 0); c.restore(); c.imageSmoothingEnabled = sm; return; }
-  const blink = G.blink > 0 && Math.floor(T * 14) % 2; c.globalAlpha = blink ? .45 : 1;
-  c.save(); c.translate(x, y); c.rotate(V.tilt);
-  c.globalCompositeOperation = 'lighter';                               // the engine: hot core, shock diamonds, a long flickering tongue
-  const L = (10 + 27 * V.thr) * (.86 + .1 * Math.sin(T * 61) + .08 * Math.sin(T * 97)), q = blink ? .4 : 1;
-  dashGlow(c, '#ff7a28', -30 - L * .3, 1.4, 16 + L * .7, .55 * V.thr * q, 11 + V.thr * 7);
-  for (const [l, w, col, a] of [[1, 4.8, '#ff4a12', .75], [.78, 3.8, '#ffa02a', .85], [.52, 2.8, '#fff0b0', 1], [.3, 2, '#9fdcff', .9]]){ const g = c.createLinearGradient(-27, 0, -27 - L * l, 0); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a * q; c.fillStyle = g;
-    c.beginPath(); c.moveTo(-26.5, 1.4 - w); c.quadraticCurveTo(-27 - L * l * .45, 1.4 - w * 1.25, -27 - L * l, 1.4 + Math.sin(T * 47) * 1.2); c.quadraticCurveTo(-27 - L * l * .45, 1.4 + w * 1.25, -26.5, 1.4 + w); c.fill(); }
-  if (V.thr > .6) for (let i = 0; i < 3; i++) dashGlow(c, '#e8f7ff', -32 - i * 6, 1.4, 3.4 - i * .6, (V.thr - .5) * 1.5 * q, 2);
-  c.globalCompositeOperation = 'source-over'; c.globalAlpha = blink ? .45 : 1;
-  c.save(); c.translate(1, -16.5); dashDog3(G, c, V.lean); c.restore();
-  c.drawImage(dashShip(), -31, -12, 58, 26);
-  c.fillStyle = '#7e8aa0'; c.fillRect(-9.5, -7, 21, 1.6); c.fillStyle = '#e9eef7'; c.fillRect(-9.5, -7, 21, .5);
-  c.globalCompositeOperation = 'lighter'; dashGlow(c, '#69f0ae', -21, -6, 5, Math.sin(T * 5) > .5 ? .9 : .1); dashGlow(c, '#ff5a4a', -21, 9, 5, Math.sin(T * 5) < -.5 ? .9 : .1); c.globalCompositeOperation = 'source-over';
-  c.restore(); c.globalAlpha = 1;
-  if (G.shield){ c.save(); c.translate(x, y - 6); c.globalCompositeOperation = 'lighter'; const r = 29 + Math.sin(T * 4) * .6; c.globalAlpha = .62 + .2 * Math.sin(T * 6); c.drawImage(dashHexes(), -r, -r, r * 2, r * 2); c.rotate(T * 1.4); c.strokeStyle = '#dff8ff'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, r * .93, 0, 1.1); c.stroke(); c.beginPath(); c.arc(0, 0, r * .93, 3.1, 3.9); c.stroke(); c.restore(); }
-  c.imageSmoothingEnabled = sm; c.globalAlpha = 1;
+  const V = G.vis || {thr: .3, tilt: 0, lean: 0}; c.globalAlpha = 1; x = Math.round(x); y = Math.round(y);
+  if (G.wreck){ const w = G.wreck; dashDog3(G, c, w.x, w.y, Math.round(w.r / 1.571)); return; }
+  const blink = G.blink > 0 && Math.floor(T * 14) % 2, al = blink ? .45 : 1, i = Math.round(V.tilt / .07), t = i * .07, ca = Math.cos(t), sa = Math.sin(t), at = (a, b) => [x + a * ca - b * sa, y + a * sa + b * ca];
+  // the engine: four flat colours, column by column, the tongue flickering at the end
+  const L = Math.round((10 + 27 * V.thr) * (.86 + .1 * Math.sin(T * 61) + .08 * Math.sin(T * 97))), n = at(-30 - L * .3, 1.4);
+  c.globalCompositeOperation = 'lighter'; dashGlow(c, '#ff7a28', n[0], n[1], 16 + L * .7, .55 * V.thr * al, 11 + V.thr * 7); c.globalCompositeOperation = 'source-over'; c.globalAlpha = al;
+  for (const [l, w, col] of [[1, 5, '#d8390f'], [.8, 4, '#ff8a1e'], [.55, 3, '#ffd84a'], [.3, 2, '#eafaff']]) for (let j = 0; j < L * l; j++){ const k = j / (L * l), h = Math.max(1, Math.round(w * (1 - k * k) * (1 + .2 * Math.sin(k * 3.14)) + (k > .5 ? Math.sin(T * 47 + j) * .8 : 0))), p = at(-26 - j, 1); c.fillStyle = col; c.fillRect(Math.round(p[0]), Math.round(p[1]) - h + 1, 1, h * 2 - 1); }
+  c.globalAlpha = al; const d = at(1, -18); dashDog3(G, c, d[0] - Math.round(V.lean * 6), d[1], 0); c.globalAlpha = al;
+  c.drawImage(dashPix('ship' + i, 66, 50, 18, k => { k.scale(4, 4); k.translate(33, 25); k.rotate(t); k.drawImage(dashShip(), -31, -12, 58, 26); k.fillStyle = '#7e8aa0'; k.fillRect(-10, -7.4, 22, 2); k.fillStyle = '#eef3fa'; k.fillRect(-10, -7.4, 22, 1); }, {pal: 'ship'}), x - 33, y - 25);
+  for (const [a, b, col, on] of [[-21, -6, '#69f0ae', Math.sin(T * 5) > .5], [-21, 9, '#ff5a4a', Math.sin(T * 5) < -.5]]) if (on){ const p = at(a, b); c.globalCompositeOperation = 'lighter'; dashGlow(c, col, p[0], p[1], 6, .8); c.globalCompositeOperation = 'source-over'; c.globalAlpha = al; c.fillStyle = '#ffffff'; c.fillRect(Math.round(p[0]), Math.round(p[1]), 1, 1); }
+  c.globalAlpha = 1;
+  if (G.shield){ const R = 31; c.globalAlpha = .6 + .2 * Math.sin(T * 6); c.drawImage(dashPix('hexes', 62, 62, 5, (k, w) => { k.drawImage(dashHexes(), -w * .035, -w * .035, w * 1.07, w * 1.07); }, {see: true}), x - R, y - 10 - R); c.globalAlpha = 1; c.fillStyle = '#ffffff'; for (let q = 0; q < 2; q++) for (let j = 0; j < 9; j++){ const a = T * 1.6 + q * 3.14 + j * .05; c.fillRect(Math.round(x + Math.cos(a) * (R - 1)), Math.round(y - 10 + Math.sin(a) * (R - 1)), 1, 1); } c.globalAlpha = 1; }
 }
 
 /* ---------- houses: drawn once ---------- */
@@ -7432,17 +7478,25 @@ function dashHouseArt(h, rocket){
     for (const [lx, ly] of lamps){ const q = x.createRadialGradient(lx, ly, 0, lx, ly, 12); q.addColorStop(0, 'rgba(120,240,255,.75)'); q.addColorStop(.35, 'rgba(70,190,240,.32)'); q.addColorStop(1, 'rgba(40,120,220,0)'); x.fillStyle = q; x.fillRect(lx - 12, ly - 12, 24, 24); }
     x.globalCompositeOperation = 'source-over';
   }
+  if (rocket){ const im = x.getImageData(0, 0, c.width, c.height), d = im.data; for (let j = 0, q = 0; j < c.height; j++) for (let i = 0; i < c.width; i++, q += 4){ if (!d[q + 3]) continue; const t = dashBay(i, j) * 7; for (let k = 0; k < 3; k++) d[q + k] = Math.round((d[q + k] + t) / 20) * 20; d[q + 3] = d[q + 3] > 110 ? 255 : 0; } x.putImageData(im, 0, 0); }
   return {c, ox, oy};
 }
 function dashDraw(G){
-  const c = G.ctx, K = G.K, W = DASH_W, H = DASH_H, rocket = G.th === 'rocket', T = G.t + (G.t0 || 0);
+  const m = G.ctx, W = DASH_W, H = DASH_H, T = G.t + (G.t0 || 0);
   const ART = dashArt(G.th), plates = dashArtOk(ART.sky) && dashArtOk(ART.far) && dashArtOk(ART.mid);
   const sh = DASH_RM ? 0 : (G.shake || 0) ** 2;
-  c.save();
-  if (sh > .002){ c.translate(W / 2 + (Math.random() - .5) * 16 * sh, H / 2 + (Math.random() - .5) * 13 * sh); const z = 1 + .035 * Math.min(1, sh * 1.4); c.scale(z, z); c.translate(-W / 2, -H / 2); }
+  if (!G.lo || G.lo.width !== W || dashSprLost(G.lo)){ G.lo = document.createElement('canvas'); G.lo.width = W; G.lo.height = H; G.lo.__x = G.lo.getContext('2d'); G.lo.__x.imageSmoothingEnabled = false; }
+  const c = G.lo.__x; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   if (plates) dashBack(G, c, ART, T); else dashBackOld(G, c, T);
   dashFront(G, c, T);
-  c.restore(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  const ox = sh > .002 ? Math.round((Math.random() - .5) * 16 * sh) : 0, oy = sh > .002 ? Math.round((Math.random() - .5) * 13 * sh) : 0;      // the shake moves whole pixels
+  m.save(); m.imageSmoothingEnabled = false; m.globalAlpha = 1;
+  if (ox || oy) m.drawImage(G.lo, 0, 0);                                // no gap at the edge
+  m.translate(ox, oy); m.drawImage(G.lo, 0, 0);
+  const y = G.y + (G.state === 'ready' ? G.bob || 0 : 0);
+  if (G.th === 'rocket') dashRocketDraw(G, m, DASH_PX, y, T); else dashPilot(G, m, DASH_PX, Math.round(y), T);
+  dashOver2(G, m, T);
+  m.restore(); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over';
 }
 // the painted plates: sky, a few live twinkles and the moon's breathing halo, then two parallax layers
 function dashBack(G, c, ART, T){
@@ -7455,17 +7509,8 @@ function dashBack(G, c, ART, T){
     c.globalAlpha = (tw - .7) * 3; c.fillStyle = '#fff8d6'; c.fillRect(x - 2, y, 5, 1); c.fillRect(x, y - 2, 1, 5);
   }
   c.globalAlpha = 1;
-  if (G.shoot){
-    const p = G.shoot.t / .9, sx = G.shoot.x - p * 140, sy = G.shoot.y + p * 60;
-    for (let i = 0; i < 14; i++){ c.globalAlpha = (1 - p) * (1 - i / 14); c.fillStyle = i < 2 ? '#fff' : '#cfe8ff'; c.fillRect(Math.round(sx + i * 3.5), Math.round(sy - i * 1.5), 2, 2); }
-    c.globalAlpha = 1;
-  }
-  {
-    const pulse = .5 + .5 * Math.sin(T * 1.2), mx = W - 64, my = 54;
-    const halo = c.createRadialGradient(mx, my, 20, mx, my, 60 + pulse * 10);
-    halo.addColorStop(0, 'rgba(255,244,200,' + (.16 + .08 * pulse) + ')'); halo.addColorStop(1, 'rgba(255,244,200,0)');
-    c.fillStyle = halo; c.fillRect(mx - 80, my - 80, 160, 160);
-  }
+  if (G.shoot) dashShoot(G, c);
+  c.globalCompositeOperation = 'lighter'; dashGlow(c, '#fff4c8', W - 64, 54, 62 + 4 * Math.round(Math.sin(T * 1.2)), .2); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   dashTile(c, ART.far, G.dist * .06, H - 178);
   dashTile(c, ART.mid, G.dist * .2, H - 164);
 }
@@ -7561,23 +7606,22 @@ function dashFront(G, c, T){
       }
     }
     if (h.wants && !h.done){
-      const b = Math.sin(T * 6) * 3;
-      const gl = c.createRadialGradient(cx + h.cw / 2, ct - 4, 2, cx + h.cw / 2, ct - 4, 22);
-      gl.addColorStop(0, K.glow); gl.addColorStop(1, 'rgba(0,0,0,0)');
-      c.globalAlpha = .45 + .25 * Math.sin(T * 8); c.fillStyle = gl; c.fillRect(cx - 14, ct - 26, h.cw + 28, 30); c.globalAlpha = 1;
+      const b = Math.round(Math.sin(T * 6) * 3);
+      c.globalCompositeOperation = 'lighter'; dashGlow(c, K.glow, cx + h.cw / 2, ct - 6, 24, .5 + .25 * Math.sin(T * 8)); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       c.fillStyle = '#3b1b00'; c.fillRect(cx + 6, ct - 27 + b, 6, 10); c.fillRect(cx + 3, ct - 19 + b, 12, 4); c.fillRect(cx + 5, ct - 16 + b, 8, 3); c.fillRect(cx + 7, ct - 14 + b, 4, 3);
       c.fillStyle = K.glow; c.fillRect(cx + 7, ct - 26 + b, 4, 8); c.fillRect(cx + 4, ct - 18 + b, 10, 2); c.fillRect(cx + 6, ct - 16 + b, 6, 2); c.fillRect(cx + 8, ct - 14 + b, 2, 2);
     }
     if (h.done){ c.fillStyle = '#7dff8a'; c.fillRect(cx + 5, ct - 10, 3, 3); c.fillRect(cx + 8, ct - 8, 3, 3); c.fillRect(cx + 11, ct - 12, 3, 3); c.fillRect(cx + 14, ct - 16, 3, 3); }
   }
   // fire and smoke lie behind the things that fly
-  if (rocket){ const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; for (const f of G.fx) if (f.k === 'smoke' || f.k === 'flame') dashFx3(c, f, Math.max(0, 1 - f.t / dashLife(f)), true); c.imageSmoothingEnabled = sm; c.globalAlpha = 1; }
+  for (const q of ['smoke', 'flame']) for (const f of G.fx) if (f.k === q) dashFx3(c, f, Math.max(0, 1 - f.t / dashLife(f)), true);
+  c.globalAlpha = 1;
   // pickups
   for (const it of G.items){
     const x = Math.round(it.x), y = Math.round(it.y + (it.p != null ? Math.sin(it.p) * 3 : 0));
     if (it.k === 'coin') dashCoinSprite(c, x, y, rocket, T);
     else if (it.k === 'ammo') dashAmmoSprite(c, x, y, rocket);
-    else { c.globalAlpha = .25 + .15 * Math.sin(T * 6); c.fillStyle = '#9be7ff'; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); c.globalAlpha = 1; dashBlit(c, SPR_STAR(), x, y); }
+    else { c.globalAlpha = .25 + .15 * Math.sin(T * 6); dashDisc(c, '#9be7ff', x, y, 11); c.globalAlpha = 1; dashBlit(c, SPR_STAR(), x, y); }
   }
   // foes
   for (const f of G.foes){
@@ -7588,51 +7632,45 @@ function dashFront(G, c, T){
     }
     if (rocket){ dashFoe3(c, f, f.x, f.y, T); continue; }
     if (f.sky){
-      c.globalAlpha = .35; c.fillStyle = rocket ? '#ffb74d' : '#e3f2fd';
+      c.globalAlpha = .35; c.fillStyle = '#e3f2fd';
       for (let i = 1; i <= 3; i++) c.fillRect(x + 8 + i * 7, y - 2 + (i % 2), 6, 3);
-      c.globalAlpha = 1;
-      if (rocket){
-        const g = c.createRadialGradient(x, y, 1, x, y, 14); g.addColorStop(0, 'rgba(255,224,130,.9)'); g.addColorStop(1, 'rgba(255,112,67,0)');
-        c.fillStyle = g; c.fillRect(x - 14, y - 14, 28, 28);
-        c.fillStyle = '#ff7043'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); c.fillStyle = '#ffe082'; c.fillRect(x - 3, y - 3, 4, 4); c.fillStyle = '#fff'; c.fillRect(x - 2, y - 2, 2, 2);
-      } else dashBlit(c, SPR_OWL(Math.floor(f.p * 3) % 2), x + 1, y);
+      c.globalAlpha = 1; dashBlit(c, SPR_OWL(Math.floor(f.p * 3) % 2), x + 1, y);
       continue;
     }
-    if (rocket){ const rk = SPR_ROCK(11); c.save(); c.translate(x, y); c.rotate(Math.round((f.r || 0) * 4) / 4); c.drawImage(rk, -rk.width / 2, -rk.height / 2); c.restore(); }
-    else dashBlit(c, SPR_CROW(Math.floor(f.p * 2) % 2), x - 2, y);
+    dashBlit(c, SPR_CROW(Math.floor(f.p * 2) % 2), x - 2, y);
   }
   // falling gifts
-  for (const g of G.gifts){ if (rocket){ c.save(); c.translate(g.x, g.y); c.rotate(g.y * .045); dashAmmoSprite(c, 0, 0, true); c.restore(); } else dashAmmoSprite(c, Math.round(g.x), Math.round(g.y), rocket); }
+  for (const g of G.gifts){ dashAmmoSprite(c, Math.round(g.x), Math.round(g.y), rocket, false, g.y * .045); }
   // fx
   for (const f of G.fx){
     const a = 1 - f.t / dashLife(f);
     c.globalAlpha = Math.max(0, a);
-    if (rocket && dashFx3(c, f, Math.max(0, a), false)) continue;
-    if (rocket && f.k === 'spark'){ c.globalCompositeOperation = 'lighter'; c.strokeStyle = f.c; c.lineWidth = 1.4; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x - f.vx * .045, f.y - f.vy * .045); c.stroke(); c.globalCompositeOperation = 'source-over'; continue; }
+    if (dashFx3(c, f, Math.max(0, a), false)) continue;
+if (rocket && f.k === 'spark'){ c.fillStyle = f.c; for (let i = 0; i < 4; i++){ c.globalAlpha = Math.max(0, a) * (1 - i / 4); c.fillRect(Math.round(f.x - f.vx * .012 * i), Math.round(f.y - f.vy * .012 * i), i ? 1 : 2, i ? 1 : 2); } continue; }
     if (f.k === 'spark'){ c.fillStyle = f.c; c.fillRect(Math.round(f.x), Math.round(f.y), 3, 3); }
     else if (f.k === 'trail'){ c.fillStyle = rocket ? (f.t < .12 ? '#fff3a0' : '#ff7a30') : '#fff7c2'; c.fillRect(Math.round(f.x), Math.round(f.y), 3, 3); }
-    else if (f.k === 'poof'){ c.fillStyle = '#ddd'; const r = 4 + f.t * 20; c.fillRect(f.x - r, f.y - 3, r * 2, 3); }
+    else if (f.k === 'poof'){ c.fillStyle = '#ddd'; const r = Math.round(4 + f.t * 20); c.fillRect(Math.round(f.x) - r, Math.round(f.y) - 3, r * 2, 3); }
     else if (f.k === 'glit'){                        // a twinkling four-point star
       const x = Math.round(f.x), y = Math.round(f.y), tw = Math.sin(f.t * 16 + f.p);
       c.globalAlpha = Math.max(0, a) * (.55 + .45 * tw); c.fillStyle = f.c;
       if (tw > .2){ const r = f.s > 1 ? 3 : 2; c.fillRect(x - r, y, r * 2 + 1, 1); c.fillRect(x, y - r, 1, r * 2 + 1); c.fillStyle = '#fff'; c.fillRect(x, y, 1, 1); }
       else c.fillRect(x, y, f.s, f.s);
     }
-    else if (f.k === 'txt'){ c.fillStyle = f.c; c.font = '8px "Press Start 2P", monospace'; c.textAlign = 'center'; c.fillText(f.s, f.x, f.y); }
   }
   c.globalAlpha = 1;
   if (!rocket) for (const s of G.flakes){ c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(Math.round(s.x), Math.round(s.y), 2, 2); }
   // where a drop falls: straight down from the sleigh
   if (G.state === 'run' && G.ammo > 0 && !G.hero){ c.fillStyle = 'rgba(255,255,255,.18)'; for (let yy = Math.round(G.y) + 16; yy < H; yy += 8) c.fillRect(DASH_PX + 3, yy, 2, 3); }
-  // the pilot
-  if (rocket) dashRocketDraw(G, c, DASH_PX, G.y + (G.state === 'ready' ? G.bob || 0 : 0), T);
-  else if (G.state !== 'over' || Math.floor(T * 10) % 2) dashPilot(G, c, DASH_PX, Math.round(G.y + (G.state === 'ready' ? G.bob || 0 : 0)), rocket, T);
-  // milestone shimmer + banner
-  if (G.flash > 0){
-    const sh = c.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * .7);
-    sh.addColorStop(0, 'rgba(255,236,170,0)'); sh.addColorStop(1, 'rgba(255,224,130,' + Math.min(.55, G.flash) + ')');
-    c.fillStyle = sh; c.fillRect(0, 0, W, H);
-  }
+  if (!rocket && G.wreck) dashSleighBits(c, G.wreck);
+}
+// what must stay sharp: texts, banner and the numbers, over the pixel world
+function dashOver2(G, c, T){
+  const K = G.K, W = DASH_W, H = DASH_H, rocket = G.th === 'rocket';
+  c.textAlign = 'center'; c.lineJoin = 'round'; c.font = '9px "Press Start 2P", monospace';
+  for (const f of G.fx) if (f.k === 'txt'){ c.globalAlpha = Math.min(1, (1 - f.t) * 2.5); c.lineWidth = 3; c.strokeStyle = '#14141c'; c.strokeText(f.s, f.x, f.y); c.fillStyle = f.c; c.fillText(f.s, f.x, f.y); }
+  c.globalAlpha = 1;
+  // milestone shimmer (a golden frame in flat steps) + banner
+  if (G.flash > 0){ c.fillStyle = '#ffe082'; c.globalAlpha = Math.min(.55, G.flash) * .4; for (const q of [6, 14, 26]){ c.fillRect(0, 0, W, q); c.fillRect(0, H - q, W, q); c.fillRect(0, q, q, H - q * 2); c.fillRect(W - q, q, q, H - q * 2); } c.globalAlpha = 1; }
   if (G.banner){
     const b = G.banner, pop = 1 + .45 * Math.max(0, 1 - b.t / .18), fade = Math.min(1, (1.7 - b.t) / .35);
     c.save(); c.globalAlpha = Math.max(0, fade); c.translate(W / 2, H * .36 + Math.sin(b.t * 5) * 2); c.scale(pop, pop);
@@ -7666,39 +7704,49 @@ function dashFront(G, c, T){
   if (G.shield){ c.fillStyle = '#9be7ff'; c.fillText('SHIELD', W - 120, 42); }
 }
 function dashCoinSprite(c, x, y, rocket, T){
-  if (rocket){
-    const a = T * 3.2 + x / 40, cs = Math.cos(a), sn = Math.sin(a), w = Math.max(.08, Math.abs(cs)), sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true;
-    c.globalCompositeOperation = 'lighter'; dashGlow(c, '#ffb020', x, y, 15, .35); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-    for (let i = 3; i >= 0; i--){ c.fillStyle = i % 2 ? '#8a5600' : '#c98a12'; c.beginPath(); c.ellipse(x + (cs > 0 ? 1 : -1) * Math.abs(sn) * i * .6, y, 8 * w, 8, 0, 0, 7); c.fill(); }     // the coin's edge
-    c.save(); c.translate(x, y); c.scale(w, 1); c.drawImage(dashCoin3(), -9, -9, 18, 18); c.restore();
-    const gl = Math.pow(Math.max(0, Math.sin(a * 2 + .6)), 12); if (gl > .05){ c.globalCompositeOperation = 'lighter'; dashGlow(c, '#fffbe0', x - 3 * w, y - 4, 9 * gl, gl); c.globalCompositeOperation = 'source-over'; }
-    c.globalAlpha = 1; c.imageSmoothingEnabled = sm;
-  } else dashBlit(c, SPR_CANE(), x + 2, y - 1);
+  if (!rocket) return dashBlit(c, SPR_CANE(), x + 2, y - 1);
+  const N = 16, i = ((Math.floor((T * 3.2 + x / 40) / 6.2832 * N) % N) + N) % N;                     // sixteen drawn views of a turning coin
+  c.globalCompositeOperation = 'lighter'; dashGlow(c, '#ffb020', x, y, 14, .35); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  c.drawImage(dashPix('coin' + i, 20, 20, 7, k => { const a = (i + .5) / N * 6.2832, cs = Math.cos(a), sn = Math.sin(a), w = Math.max(.1, Math.abs(cs)); k.scale(4, 4); k.translate(10, 10);
+    for (let q = 3; q >= 0; q--){ k.fillStyle = q % 2 ? '#8a5600' : '#c98a12'; k.beginPath(); k.ellipse((cs > 0 ? 1 : -1) * Math.abs(sn) * q * .6, 0, 8 * w, 8, 0, 0, 7); k.fill(); }
+    k.scale(w, 1); k.drawImage(dashCoin3(), -9, -9, 18, 18); }, {pal: 'coin'}), x - 10, y - 10);
+  if (i % (N / 2) === 1){ c.fillStyle = '#ffffff'; c.fillRect(x - 5, y - 4, 5, 1); c.fillRect(x - 3, y - 6, 1, 5); }
 }
-function dashAmmoSprite(c, x, y, rocket, small){
-  if (rocket){ const sm = c.imageSmoothingEnabled, z = small ? .58 : 1, a = c.globalAlpha; c.imageSmoothingEnabled = true; if (!small){ c.globalCompositeOperation = 'lighter'; dashGlow(c, '#bfe0ff', x, y, 15, .3); c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; }
-    c.drawImage(dashBone3(), x - 11.5 * z, y - 6.5 * z, 23 * z, 13 * z); c.imageSmoothingEnabled = sm; return; }
-  dashBlit(c, rocket ? SPR_BONE() : SPR_GIFT(), x, y, small ? .85 : 1); }
-function dashPilot(G, c, x, y, rocket, T){
-  if (G.shield){ c.strokeStyle = 'rgba(155,231,255,' + (.5 + .3 * Math.sin(T * 6)) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(x, y - 6, 26, 0, 7); c.stroke(); }
-  const tilt = Math.max(-.25, Math.min(.25, G.vy / 1100));
-  c.save(); c.translate(x, y); c.rotate(tilt);
-  if (rocket){
-    if (G.hold && G.state === 'run'){ const f = Math.floor(T * 20) % 2; c.fillStyle = 'rgba(255,152,0,.35)'; c.fillRect(-42, -3, 16, 12); c.fillStyle = f ? '#ffb300' : '#ff5722'; c.fillRect(-36, -1, 10, 8); c.fillStyle = '#fff3a0'; c.fillRect(-30, 1, 5, 4); }
-    c.drawImage(SPR_ROCKET(), -27, -8);
-  } else {
-    c.drawImage(SPR_SACK(), -25, -15);
-    c.drawImage(SPR_SLEIGH(), -24, -6);
-    for (let i = 0; i < 5; i++){ const on = (i + Math.floor(T * 4)) % 2; c.fillStyle = on ? ['#ffd54f', '#69f0ae', '#40c4ff', '#ffd54f', '#ff8a80'][i] : '#5a1010'; c.fillRect(-14 + i * 8, 1, 2, 2); }
-    c.fillStyle = 'rgba(255,240,160,' + (.35 + .2 * Math.sin(T * 7)) + ')'; c.fillRect(11, -5, 7, 7);
-  }
-  // the dog rides on top — its own NFT picture
-  if (G.img.complete && G.img.naturalWidth){ c.drawImage(G.img, -14, -32, 30, 30); }
-  else { c.fillStyle = '#d7b98a'; c.fillRect(-10, -24, 18, 16); }
-  if (rocket){ c.strokeStyle = 'rgba(200,235,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(1, -17, 17, 0, 7); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-9, -29, 4, 2); c.fillRect(-11, -26, 2, 3); }
-  else { c.fillStyle = '#b71c1c'; c.fillRect(-12, -6, 24, 3); c.fillStyle = '#ff6b5e'; c.fillRect(-12, -6, 24, 1); c.fillStyle = '#ffcf4a'; c.fillRect(-13, -6, 2, 5); }
-  c.restore();
+function dashAmmoSprite(c, x, y, rocket, small, turn){
+  if (!rocket) return dashBlit(c, SPR_GIFT(), x, y);
+  if (small) return c.drawImage(dashPix('bones', 13, 9, 5, (k, w, h) => k.drawImage(dashBone3(), 0, 0, w, h), {pal: 'bone'}), Math.round(x) - 6, Math.round(y) - 4);
+  const i = ((Math.round((turn || 0) / Math.PI * 8) % 8) + 8) % 8; c.globalCompositeOperation = 'lighter'; dashGlow(c, '#bfe0ff', x, y, 14, .3); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  c.drawImage(dashPix('bone' + i, 26, 26, 6, k => { k.scale(4, 4); k.translate(13, 13); k.rotate(i * Math.PI / 8); k.drawImage(dashBone3(), -11.5, -6.5, 23, 13); }, {pal: 'bone'}), x - 13, y - 13);
+}
+// a sprite tilted the pixel way: thin upright slices moved up or down by whole pixels
+function dashLean(c, spr, x, y, k){ for (let i = 0; i < spr.width; i += 4){ const w = Math.min(4, spr.width - i); c.drawImage(spr, i, 0, w, spr.height, x + i, y + Math.round((x + i + w / 2 - DASH_PX) * k), w, spr.height); } }
+function dashDogBust(G, c, x, y, h){                 // head and shoulders of the dog, h = rows of the picture (feet end up inside the sleigh)
+  if (G.img.complete && G.img.naturalWidth) c.drawImage(dashDog96(G), 0, 0, 96, h, x - 24, y - h / 2, 48, h / 2); else { c.fillStyle = '#d7b98a'; c.fillRect(x - 9, y - 18, 18, 18); }
+}
+function dashPilot(G, c, x, y, T){
+  if (G.wreck){                                      // safe and sound in a heap of snow
+    const w = G.wreck; dashDogBust(G, c, Math.round(w.x), Math.round(w.y) + 18, 80);
+    if (w.down){ const X = Math.round(w.x), g = Math.min(1, (G.t0 - w.down) * 6); for (const [dx, rx, ry, col] of [[-16, 20, 9, '#c4d3ec'], [15, 22, 10, '#c4d3ec'], [0, 30, 12, '#e4ecf8'], [-3, 24, 8, '#ffffff']]) dashEll(c, col, X + dx, DASH_H + 1, rx * g, ry * g); }
+    return; }
+  if (G.blink > 0 && Math.floor(T * 14) % 2) c.globalAlpha = .45;
+  const k = Math.round(Math.max(-.25, Math.min(.25, G.vy / 1100)) / .05) * .05, dy = q => Math.round(q * k);
+  dashLean(c, SPR_SACK(), x - 27, y - 15, k); dashDogBust(G, c, x + 1, y - 1, 74); dashLean(c, SPR_SLEIGH(), x - 24, y - 6, k);
+  for (let i = 0; i < 5; i++){ const on = (i + Math.floor(T * 4)) % 2, a = -14 + i * 8; c.fillStyle = on ? ['#ffd54f', '#69f0ae', '#40c4ff', '#ffd54f', '#ff8a80'][i] : '#5a1010'; c.fillRect(x + a, y + 1 + dy(a), 2, 2); }
+  c.fillStyle = '#fff0a0'; c.globalAlpha *= .4 + .2 * Math.sin(T * 7); c.fillRect(x + 11, y - 5 + dy(13), 7, 7); c.globalAlpha = 1;
+  if (G.shield){ c.globalAlpha = .55 + .3 * Math.sin(T * 6); dashRing(c, '#9be7ff', x, y - 10, 31, 2); c.globalAlpha = 1; }
+}
+/* the sleigh's crash (v42): it breaks into its own pieces, the sack bursts and the gifts fly, the dog sails on and lands in the snow */
+const DASH_BITS = () => [[SPR_SLEIGH(), 0, 17, -15], [SPR_SLEIGH(), 17, 16, 0], [SPR_SLEIGH(), 33, 16, 16], [SPR_SACK(), 0, 10, -22], ...[0, 1, 2, 3, 4].map(() => [SPR_GIFT(), 0, 11, 0]), [SPR_CANE(), 0, 99, 6], [SPR_CANE(), 0, 99, -6]];
+function dashSleighCrash(G){
+  const x = DASH_PX, y = Math.min(G.y, DASH_H - 24);
+  G.shake = 1; G.fx.push({k: 'ring', x, y, t: 0, life: .5, r: 78, c: '#ffffff'}, {k: 'flashb', x, y, t: 0, life: .28, r: 80, c: '#dbe9ff'});
+  for (let i = 0; i < 26; i++) G.fx.push({k: 'smoke', x: x + drand(-16, 16), y: y + drand(-6, 10), vx: drand(-120, 120), vy: drand(-90, 30), t: 0, life: drand(.5, 1.3), r: drand(4, 9), c: i % 3 ? '#eef4ff' : '#c4d3ec', drag: 2.4});
+  dashChunks(G, x, y, 26, ['#d32f2f', '#ffcf4a', '#8e1b1b', '#ffffff'], 210);
+  G.wreck = {x: x + 2, y: y - 22, vx: 46, vy: -190, at: G.t0 || 0, bits: DASH_BITS().map(([, , , dx], i) => ({i, x: x + dx, y, vx: dx * 3 + drand(-60, 90), vy: drand(-230, -90), r: 0, vr: drand(-9, 9)}))};
+}
+function dashSleighBits(c, w){
+  const B = DASH_BITS(); if (!w.bits) return;
+  for (const b of w.bits){ const [spr, sx, sw] = B[b.i], n = Math.min(sw, spr.width); c.save(); c.translate(Math.round(b.x), Math.round(b.y)); c.rotate(Math.round(b.r / .7854) * .7854); c.drawImage(spr, sx, 0, n, spr.height, -Math.round(n / 2), -Math.round(spr.height / 2), n, spr.height); c.restore(); }
 }
 
 /* ============================ Bark Arena TV (/tv) ============================
@@ -7929,8 +7977,8 @@ async function clipBoot(){
   app.innerHTML = `<div class="cliptop"><span>🐾 BARK ARENA</span></div>
     <div class="cliphook big${words > 16 ? ' long' : ''}${words > 22 ? ' xlong' : ''}"><b>${esc(CLIP.hook)}</b></div>${stage()}
     <div class="cliplow">${who(rep.P, 'l')}<i>VS</i>${who(rep.E, 'r')}</div>
-    <div class="clipask" id="clipAsk"></div>
-    <div class="clipfoot">Bark Arena · free pixel dog fights</div>`;
+    <div class="clipfoot"><b>scrappyxrp.fun/barkarena</b></div>
+    <div class="clipask" id="clipAsk"></div>`;
   fxInit(document.querySelector('canvas.fx'), TV.theme); auraInit(); setBars();
   /* The Shorts recorder (a headless browser, navigator.webdriver) calls CLIP.go() itself. A person who opens
      the link (Discord highlights) gets a play button: it starts the fight and unlocks the sound. */
@@ -7960,7 +8008,7 @@ async function clipBoot(){
   const rw = document.createElement('div'); rw.className = 'cliprw'; rw.textContent = '⏪ HOW DID WE GET HERE?'; document.body.appendChild(rw);
   await wait(500);
   st.classList.remove('clipzoom', 'clipfreeze');
-  ff(lead); document.querySelectorAll('.fighter').forEach(f => f.classList.remove('faint', 'cheer')); setBars();
+  ff(lead); document.querySelectorAll('.stage .dizzy').forEach(d => d.remove()); document.querySelectorAll('.fighter').forEach(f => f.classList.remove('faint', 'cheer')); setBars();
   await wait(450); rw.remove();
   if (fmt === 'leg' && (rep.P.def.legendary || rep.E.def.legendary)) await introFx();
   simulating = true;
@@ -7971,7 +8019,7 @@ async function clipBoot(){
   await climax();
   const ask = document.getElementById('clipAsk');
   ask.textContent = rep.kind === 'ghost' ? 'Who would you pick? 👇' : pickOne(['Who would you pick? 👇', 'Would you have bet on this? 👇', 'Rate this win 1–10 👇']);
-  ask.classList.add('on'); S.fanfare(true);
+  ask.classList.add('on'); document.querySelector('.clipfoot').classList.add('on'); S.fanfare(true);
   await wait(1100);
   if (viewer){
     const end = document.createElement('div'); end.className = 'clipend';

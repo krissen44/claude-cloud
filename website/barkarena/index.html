@@ -592,18 +592,11 @@ function claimPrize(key, place, token){
       document.getElementById("dashLead").innerHTML = "Your Scrappy flies a rocket to the moon. One button: <b>hold</b> to climb, let go to sink, a <b>quick tap</b> drops a bone. Hit the glowing moon-base hatches for a combo up to ×5, grab bones and $SCRAP coins, dodge antenna towers, land on asteroids from above to smash them (comets hunt anyone hiding at the top) — it gets faster every second. Runs last 30–90 seconds, no tickets, play as often as you like." +
         (Date.now() < Date.parse("2026-12-01T00:00:00Z") ? " <b>Sleigh Dash</b> and the Advent calendar follow on 1 December." : " The best run of the day counts.");
   };
-  if (Date.now() < Date.parse("2026-12-01T00:00:00Z")) rocket();
-  // before December the Rocket board (ranking only, no calendar); from 1 Dec the Sleigh board with the Advent calendar
-  var dashSkin = Date.now() < Date.parse("2026-12-01T00:00:00Z") ? "rocket" : "sleigh";
-  fetch("https://game.scrappyxrp.fun/api/public/dash?skin=" + dashSkin, {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    if (!d) return;
-    var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
-    if (d.skin === "rocket" || (!d.skin && d.theme === "rocket")){ rocket(); }
-    var list = function(rows, empty){ rows = (rows || []).slice(0, 5); return rows.length ? '<ol>' + rows.map(function(r, i){
-      return '<li><span class="rk">' + (["🥇","🥈","🥉"][i] || (i + 1) + ".") + '</span><span>' + esc(r.name) + (r.team ? ' <small class="team">TEAM</small>' : r.guest ? ' <small class="team">GUEST</small>' : '') + '</span><b>' + Number(r.score).toLocaleString() + '</b></li>'; }).join("") + '</ol>'
-      : '<p class="empty">' + empty + '</p>'; };
-    document.getElementById("dashTop").innerHTML = list(d.today && d.today.top, "No runs yet today — the first one takes the top spot.");
-    var A = d.advent;
+  // 1–27 December: the Sleigh board with the Advent calendar; before and after it the Rocket board (ranking only)
+  var xmas = Date.now() >= Date.parse("2026-12-01T00:00:00Z") && Date.now() < Date.parse("2026-12-28T00:00:00Z");
+  if (!xmas) rocket();
+  var dashSkin = xmas ? "sleigh" : "rocket";
+  var advent = function(A, esc, list){
     if (A) dashPrizes(A, esc);
     if (A){   // Advent Dash: a prize every day from the 1st to the 24th + the overall ranking (daily bests added up)
       var adv = document.getElementById("dashAdv"); adv.hidden = false;
@@ -614,6 +607,19 @@ function claimPrize(key, place, token){
         " Flying your own Pixel Scrappy adds a small bonus by rarity (+5 % Common … +10 % Legendary/Mythic) — a better run still beats a rarer dog.";
       if (A.overall){ document.getElementById("dashAllCard").hidden = false; document.getElementById("dashAll").innerHTML = list(A.overall.top, "Nobody on the overall ranking yet."); }
     }
+  };
+  fetch("https://game.scrappyxrp.fun/api/public/dash?skin=" + dashSkin, {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d) return;
+    var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+    if (d.skin === "rocket" || (!d.skin && d.theme === "rocket")){ rocket(); }
+    var list = function(rows, empty){ rows = (rows || []).slice(0, 5); return rows.length ? '<ol>' + rows.map(function(r, i){
+      return '<li><span class="rk">' + (["🥇","🥈","🥉"][i] || (i + 1) + ".") + '</span><span>' + esc(r.name) + (r.team ? ' <small class="team">TEAM</small>' : r.guest ? ' <small class="team">GUEST</small>' : '') + '</span><b>' + Number(r.score).toLocaleString() + '</b></li>'; }).join("") + '</ol>'
+      : '<p class="empty">' + empty + '</p>'; };
+    document.getElementById("dashTop").innerHTML = list(d.today && d.today.top, "No runs yet today — the first one takes the top spot.");
+    advent(d.advent, esc, list);
+    // after Christmas the Rocket leads again, but winners can still find the calendar and claim here until 7 January
+    if (!d.advent && Date.now() >= Date.parse("2026-12-28T00:00:00Z") && Date.now() < Date.parse("2027-01-08T00:00:00Z"))
+      fetch("https://game.scrappyxrp.fun/api/public/dash?skin=sleigh", {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(x){ if (x) advent(x.advent, esc, list); }).catch(function(){});
   }).catch(function(){ document.getElementById("dashTop").innerHTML = '<p class="empty">The board is resting — try again later.</p>'; });
 })();
 (function(){   // the weekly boss

@@ -1007,8 +1007,10 @@ const dashKV = env => env.KV && !env.STORE ? env.KV : null;
 const dashDay = (v, d) => /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : d;
 const dashOpens = env => ({rocket: dashDay(env.DASH_OPEN_ROCKET, "2026-11-01"), sleigh: dashDay(env.DASH_OPEN_SLEIGH, dashAdvent(env).from)});
 const dashIsOpen = (env, skin) => Date.now() >= Date.parse(dashOpens(env)[skin] + "T00:00:00Z");
-// the look a new visitor sees first: DASH_THEME if set, else the newest skin that is open (sleigh in December)
-const dashTheme = env => ["sleigh", "rocket"].includes(env.DASH_THEME) ? env.DASH_THEME : dashIsOpen(env, "sleigh") ? "sleigh" : "rocket";
+// the look a new visitor sees first: DASH_THEME if set, else the sleigh from its opening day for 27 days (1–27 Dec),
+// the rocket the rest of the year. Both stay playable; only the default changes.
+const dashXmas = env => { const t = Date.parse(dashOpens(env).sleigh + "T00:00:00Z"); return Date.now() >= t && Date.now() < t + 27 * 864e5; };
+const dashTheme = env => ["sleigh", "rocket"].includes(env.DASH_THEME) ? env.DASH_THEME : dashXmas(env) ? "sleigh" : "rocket";
 function dashCodeOk(env, code) {
   // the owner's tester code (23 Oct); env DASH_TEST_CODE replaces it, DASH_TEST_CODE=off switches testing off
   const want = env.DASH_TEST_CODE === "off" ? "" : String(env.DASH_TEST_CODE || "scrappy589"), got = String(code || "");

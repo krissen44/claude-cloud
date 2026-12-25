@@ -9,12 +9,14 @@ setTimeout(() => { console.log("TIMEOUT"); bye(1); }, 600000);
 let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 await new Promise(r => setTimeout(r, 3000));
 const br = await chromium.launch({executablePath: process.env.CHROMIUM || undefined});
-for (const vp of [{width: 1300, height: 900}, {width: 390, height: 844}]) {
+const half = Math.ceil(N / 2);      // two pages per screen size side by side, half of the fights each
+await Promise.all([[1300, 900, 0, half], [1300, 900, half, N], [390, 844, 0, half], [390, 844, half, N]].map(async ([width, height, from, to]) => {
+  const vp = {width, height};
   const p = await br.newPage({viewport: vp}); const errs = [], bad = [];
   p.on("pageerror", e => errs.push(e.message));
   await p.route(u => !u.href.startsWith("http://127.0.0.1"), r => r.abort());
   await p.goto("http://127.0.0.1:3978/"); await p.waitForTimeout(600);
-  for (let i = 0; i < N; i++) {
+  for (let i = from; i < to; i++) {
     const r = await p.evaluate(async i => {
       const F = DATA.fighters, a = F[i % F.length], b = F[(i * 7 + 3) % F.length];
       fightScene = FIGHT_SCENES[i % FIGHT_SCENES.length]; const keep = nextFightScene; nextFightScene = () => {};
@@ -41,8 +43,8 @@ for (const vp of [{width: 1300, height: 900}, {width: 390, height: 844}]) {
     }, i);
     if (r.out.length) bad.push(`${r.a} vs ${r.b} @${r.scene}: ${[...new Set(r.out)].join("; ")}`);
   }
-  ok(bad.length === 0, `${vp.width}px: ${N} fights, sprites in place and no filters/leftovers` + (bad.length ? "\n   " + bad.slice(0, 8).join("\n   ") : ""));
+  ok(bad.length === 0, `${vp.width}px: fights ${from + 1}–${to}, sprites in place and no filters/leftovers` + (bad.length ? "\n   " + bad.slice(0, 8).join("\n   ") : ""));
   ok(errs.length === 0, `${vp.width}px: no page errors ` + [...new Set(errs)].slice(0, 5).join(" | "));
   await p.close();
-}
+}));
 await br.close(); console.log(fails ? fails + " FAILED" : "ALL PASS"); bye(fails ? 1 : 0);

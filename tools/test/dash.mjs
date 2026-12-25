@@ -102,7 +102,7 @@ const startRun = async p => {
   await p.locator("#dashCv").dispatchEvent("pointerdown", {button: 0}); await p.locator("#dashCv").dispatchEvent("pointerup");
   await p.evaluate(b => { window.__bot = setInterval(eval(b), 16); }, "(" + bot.toString() + ")");
 };
-const crash = p => p.evaluate(() => { clearInterval(window.__bot); const G = DASH.g; if (G.state === "run"){ G.shield = false; G.blink = 0; G.want = false; } });
+const crash = p => p.evaluate(() => { clearInterval(window.__bot); const G = DASH.g; if (G.state === "run") G.want = false; });   // fall; a held shield is used up first (never touch it here: the server would not know)
 const p = await page({width: 1000, height: 900}, "/dash?dash=sleigh");
 ok(await p.locator(".dashhero").count() === 1 && await p.locator(".adoor").count() === 24 && await p.locator(".adoor.today").count() === 1, "hangar with the Advent calendar (24 doors, today glowing)");
 ok(await p.locator(".adoor.fut .alock").count() === 21 && await p.locator(".adoor.fut img.hid").count() === 3 && await p.locator(".adoor.past img:not(.hid)").count() === 2, "future doors: blurred prize behind a lock, past ones in full");
@@ -126,6 +126,7 @@ await p.waitForFunction(() => DASH.g && DASH.g.state === "over" && DASH.g.posted
 let post = await p.evaluate(() => DASH.g.posted);
 const fin = await p.evaluate(() => ({raw: DASH.g.score, bonus: DASH.g.bonus, shown: dashFinal(DASH.g)}));
 ok(post.ok && post.raw === fin.raw && post.bonus === fin.bonus && fin.bonus > 0 && post.score === fin.shown, "the server replayed the browser run: " + JSON.stringify(post) + " page " + JSON.stringify(fin));
+await p.waitForSelector("#dashAgain", {timeout: 5000}).catch(() => {});   // the card follows the crash after 1.2 s (v42)
 ok(await p.locator("#dashAgain").count() === 1, "result card with Again");
 await p.screenshot({path: S + "/shots/dash-over.png"});
 const xp = await p.evaluate(() => ({xp: DASH.g.xp, day: SAVE.data.dash.xp, can: dashCanPost(), bor: !!DASH.g.dog.borrowed, own: OWNED.some(f => f.id === DASH.g.dog.id), dog: DASH.g.dog.id, ids: OWNED.map(f => f.id + (f.borrowed ? "b" : "")), score: DASH.g.score}));

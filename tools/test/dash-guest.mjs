@@ -77,6 +77,7 @@ const run = async () => {
   await p.waitForFunction(() => DASH.g.state === "over", null, {timeout: 30000});
 };
 await run();
+await p.waitForSelector("#dashNameIn", {timeout: 2500}).catch(() => {});      // the card follows the crash after 1.2 s (v42)
 ok(await p.locator("#dashNameIn").isVisible(), "after the run a guest gets a name field");
 await p.screenshot({path: S + "/shots/dash-guest-name.png"});
 // typing must not fly the sleigh: the space key goes into the field
