@@ -756,6 +756,196 @@ async function rivalOf(env, account, o, lvl, kind, stage) {
   if (t <= 20) return {def: legendaryDef(t), lvl: wildLvl(o.lvl), path: null};
   return {def: await defOfUri(env, "opp" + t, (env.COLLECTION_BASE || COLLECTION_BASE) + t + ".json"), lvl: wildLvl(o.lvl), path: null};
 }
+/* ------------------------------------------------------------------ dog careers + challenge links (v43) */
+/* Every dog has a public page (/dog/<token>): bond, record, titles, trainers, best fights. The bond and the record come
+   from the registry `bonds` (they travel with the NFT); everything the referee sees from v43 on is kept per token in the
+   blob `career`:
+   {<token>: {champ, slay, boss, cur, top, gw, gl, weeks: [{week, place}], tr: {<account>: {w, l, at, as}}, best: [replay heads]}}
+   gw/gl = guests beaten / lost to through its challenge link /vs/<token>. */
+const CAREER_BEST = 5, CAREER_TRAINERS = 12;
+const REPLAY_ID = /^[0-9a-f]{18}$/;
+const tokenOfDef = d => +(d && (d.legendary || d.token)) || null;
+async function careerMut(env, t, fn) {
+  if (!(t >= 1 && t <= 5000)) return null;
+  await careerSeed(env);
+  const st = storeOf(env), all = (await st.blobGet("career")) || {}, c = all[t] = all[t] || {};
+  fn(c);
+  await st.blobSet("career", all);
+  return c;
+}
+/* The best fights of a dog keep their recording for good (the replay list itself only holds the last 600). */
+function careerBest(c, e) {
+  c.best = (c.best || []).filter(x => x.id !== e.id); c.best.push(e);
+  c.best.sort((a, b) => b.score - a.score || b.at - a.at);
+  return c.best.splice(CAREER_BEST).map(x => x.id);            // dropped ones
+}
+function careerEntry(r, side, by, vs) {
+  const me = r[side], op = r[side === "P" ? "E" : "P"], d = RARITY_LIST.indexOf(op.def.rarity) - RARITY_LIST.indexOf(me.def.rarity);
+  const leg = !!op.def.legendary && !me.def.legendary;
+  return {id: r.id, at: r.at, kind: r.kind, stage: r.stage ?? null, vs: {t: tokenOfDef(op.def), rarity: op.def.rarity, lvl: op.lvl, who: op.who || null},
+    by: by || null, va: vs || null, up: d, leg,
+    score: Math.max(0, d) * 3 + (leg ? 4 : 0) + (r.kind === "club" ? 3 : 0) + (r.kind === "arena" ? 1 + (r.stage === 2 ? 4 : 0) : 0) + (r.close ? 2 : 0) + Math.min(4, (op.lvl | 0) / 5)};
+}
+/* Once: the recordings that already exist become the first best fights. */
+let careerSeeding = null;
+async function careerSeed(env) {
+  const st = storeOf(env);
+  if (await st.blobGet("career")) return;
+  if (!careerSeeding) careerSeeding = (async () => {
+    const all = {}, names = await st.profiles(), acct = n => n && Object.keys(names).find(a => names[a].name === n) || null;
+    for (const h of (await st.blobGet("replays")) || []) {
+      const r = h.body || (env.FILES ? await env.FILES.getJson("replay:" + h.id) : null);
+      if (!r || !r.P || !r.E || !["W", "L"].includes(r.result) || r.kind === "casual") continue;
+      if (r.result === "L" && !r.E.who) continue;
+      const side = r.result === "W" ? "P" : "E", t = tokenOfDef(r[side].def);
+      if (t >= 1 && t <= 5000) careerBest(all[t] = all[t] || {}, careerEntry(r, side, acct(r[side].who), acct(r[side === "P" ? "E" : "P"].who)));
+    }
+    await st.blobSet("career", all);
+  })().finally(() => { careerSeeding = null; });
+  await careerSeeding;
+}
+async function careerReplay(env, r, by, vs) {
+  if (!["W", "L"].includes(r.result) || r.kind === "casual" || (r.result === "L" && !vs)) return;
+  // the page names its own dog: it only counts for a dog this player really fights with
+  if (r.result === "W" && r.kind !== "club" && !(await fighterDog(env, by, r.P.def.id))) return;
+  const side = r.result === "W" ? "P" : "E", idx = new Set(((await storeOf(env).blobGet("replays")) || []).map(h => h.id));
+  let gone = [];
+  await careerMut(env, tokenOfDef(r[side].def), c => { gone = careerBest(c, careerEntry(r, side, side === "P" ? by : vs, side === "P" ? vs : by)); });
+  for (const id of gone) if (!idx.has(id) && env.FILES && env.FILES.delJson) await env.FILES.delJson("replay:" + id);
+}
+/* A refereed fight (ranked, arena) goes into the career of the dog that fought it. */
+async function careerFight(env, F, win, champ, boss) {
+  if (!F.dog) return;
+  await careerMut(env, F.dog.t, c => {
+    c.cur = win ? (c.cur | 0) + 1 : 0; c.top = Math.max(c.top | 0, c.cur);
+    if (win && F.legE) c.slay = (c.slay | 0) + 1;
+    if (champ) c.champ = (c.champ | 0) + 1;
+    if (boss && boss.hit) c.boss = (c.boss | 0) + boss.hit;
+    const tr = c.tr = c.tr || {}, x = tr[F.account] = tr[F.account] || {w: 0, l: 0};
+    win ? x.w++ : x.l++; x.at = Date.now(); x.as = F.dog.as;
+    const old = Object.entries(tr).sort((a, b) => b[1].at - a[1].at).slice(CAREER_TRAINERS);
+    for (const [a] of old) delete tr[a];
+  });
+}
+/* A frozen week: the podium goes to the dog that earned most of its trainer's verified XP. */
+async function careerWeek(env, week, prizes) {
+  const f = await fairLoad(env, week);
+  for (const p of prizes.filter(x => ["1", "2", "3"].includes(x.place))) {
+    const t = +(Object.entries((f[p.account] || {}).dogs || {}).sort((a, b) => b[1] - a[1])[0] || [])[0];
+    if (t) await careerMut(env, t, c => { c.weeks = (c.weeks || []).filter(x => x.week !== week); c.weeks.push({week, place: +p.place}); });
+  }
+}
+/* A dog by its number: NFT, holder (if a player holds it), bond, record and bond path. */
+async function dogBase(env, t) {
+  const st = storeOf(env), hold = await st.allHoldings();
+  let id = null, uri = (env.COLLECTION_BASE || COLLECTION_BASE) + t + ".json", owner = null, seen = 0;
+  for (const [a, h] of Object.entries(hold)) {
+    const d = (h.dogs || []).find(x => x.t === t);
+    if (d && (!owner || (h.updated || 0) > seen)) { id = d.id; uri = d.uri; owner = a; seen = h.updated || 0; }
+  }
+  // the ledger's list (a day old at most) knows a sale the seller's kennel hasn't noticed yet; never wait long for it
+  const ix = await Promise.race([collectionIndex(env).catch(() => null), new Promise(r => setTimeout(() => r(null), 2500))]);
+  const e = ix && ix.byToken && ix.byToken[t];
+  if (e && !id) id = e.id;
+  if (e && owner && e.owner && e.owner !== owner && ix.at > seen) owner = hold[e.owner] ? e.owner : null;
+  const reg = id ? ((await st.blobGet("bonds")) || {})[id] || null : null;
+  const own = owner && id ? ((((await st.saveGet(owner)) || {}).data || {}).dogs || {})[id] || null : null;
+  const g = bondClean(own && (!reg || !bondMore(reg, own)) ? own : reg || {});
+  return {t, id, uri, owner, reg, lvl: g.lvl, xp: g.xp, w: g.w, l: g.l, path: g.path || null};
+}
+const DOG_TTL = 60;
+async function dogPublic(env, t) {
+  t = Number(t);
+  if (!Number.isInteger(t) || t < 1 || t > 5000) return null;
+  const k = "dogpub:" + t, hit = env.KV ? await env.KV.get(k, "json") : null;
+  if (hit) return hit;
+  await careerSeed(env);
+  const st = storeOf(env), b = await dogBase(env, t), m = await metaFor(env, b.uri);
+  const c = ((await st.blobGet("career")) || {})[t] || {}, names = await st.profiles(), off = (await st.blobGet("tvoff")) || {};
+  const at = n => (m.attributes.find(a => a.t.toLowerCase().replace(/[^a-z]/g, "") === n) || {}).v || "";
+  const who = a => isTeam(env, a) ? "the Scrappy team" : displayName(names, a);
+  const legend = t <= 20, rarity = legend ? "Legendary" : at("rarity") || "Common";
+  // earlier prizes: this very NFT was won
+  const won = [];
+  for (const wk of [...lastWeeks(26), ...dashKeys(env)]) {
+    const rec = await st.resultGet(wk); if (!rec) continue;
+    for (const [place, x] of Object.entries(rec.prizes || {})) if (+x.token === t && x.status === "claimed") won.push({by: who(x.account), what: rec.label || "week of " + wk, place});
+  }
+  const tr = new Map(), add = (a, x) => { if (a) tr.set(a, {...(tr.get(a) || {}), ...x}); };
+  for (const a of (b.reg && b.reg.past) || []) add(a, {});
+  if (b.reg && b.reg.by) add(b.reg.by, {at: b.reg.at});
+  for (const [a, x] of Object.entries(c.tr || {})) add(a, x);
+  if (b.owner) add(b.owner, {});
+  const trainers = [...tr].map(([a, x]) => ({name: who(a), now: a === b.owner, as: a === b.owner ? "owner" : x.as === "loan" ? "loan" : x.as === "starter" ? "starter" : "past",
+    w: x.w | 0, l: x.l | 0, at: x.at || 0})).sort((x, y) => y.now - x.now || y.at - x.at).slice(0, 8).map(({at, ...x}) => x);
+  const T = [], n = b.w + b.l;
+  const podium = c.weeks || [];
+  for (const p of podium.slice().sort((x, y) => x.place - y.place || (x.week < y.week ? 1 : -1)).slice(0, 4)) T.push({i: ["🥇", "🥈", "🥉"][p.place - 1], n: ["Week Champion", "Week Runner-up", "Week Third"][p.place - 1], d: "week of " + p.week});
+  if (c.champ) T.push({i: "🏆", n: "Arena Champion", d: c.champ + (c.champ === 1 ? " tournament won" : " tournaments won")});
+  if (c.slay) T.push({i: "⚔️", n: "Legend Slayer", d: c.slay + (c.slay === 1 ? " Legendary beaten" : " Legendaries beaten")});
+  if (b.lvl >= 10) T.push({i: "💛", n: b.lvl >= BOND_MAX ? "Bonded for Life" : b.lvl >= 15 ? "Inseparable" : "Best Friends", d: "bond " + b.lvl});
+  if (b.w >= 25) T.push({i: "🐾", n: b.w >= 250 ? "Old Warhorse" : b.w >= 100 ? "Veteran" : "Proven Fighter", d: b.w + " wins"});
+  if ((c.top | 0) >= 5) T.push({i: "🔥", n: "On Fire", d: c.top + " wins in a row"});
+  if ((c.gw | 0) >= 5) T.push({i: "🛡️", n: c.gw >= 50 ? "Guardian" : "Doorkeeper", d: c.gw + " challengers beaten"});
+  if ((c.boss | 0) >= 250) T.push({i: "👹", n: "Boss Hunter", d: c.boss + " damage to the weekly boss"});
+  for (const x of won.slice(0, 2)) T.push({i: "🎁", n: "Prize Dog", d: "won by " + x.by + " · " + x.what});
+  const out = {t, id: b.id, name: legend && env.ENGINE ? env.ENGINE.legName(t) || m.name : m.name || "Pixel Scrappy #" + t, rarity, legendary: legend, lvl: b.lvl, xp: b.xp, w: b.w, l: b.l, fights: n,
+    owner: b.owner ? who(b.owner) : null, ref: b.owner && names[b.owner] && !isTeam(env, b.owner) ? names[b.owner].name : null,
+    set: at("set") || null, setMatch: +at("setmatch") || 0,
+    traits: legend ? [] : m.attributes.filter(a => !["rarity", "set", "setmatch", "type", "legendary"].includes(a.t.toLowerCase().replace(/[^a-z]/g, "")) && !/^(none|\(?keins?\)?|nothing|null|)$/i.test(a.v.trim())).map(a => ({t: a.t, v: a.v})),
+    titles: T, trainers, guests: {w: c.gw | 0, l: c.gl | 0},
+    best: (c.best || []).filter(x => !(x.by && off[x.by]) && !(x.va && off[x.va])).map(x => ({id: x.id, at: x.at, kind: x.kind, stage: x.stage, vs: x.vs, up: x.up, leg: x.leg})),
+    img: "/api/public/dogimg?t=" + t, shop: b.id ? "https://xrp.cafe/nft/" + b.id : "https://xrp.cafe/collection/pixel-scrappy"};
+  if (env.KV) await env.KV.put(k, JSON.stringify(out), {expirationTtl: DOG_TTL});
+  return out;
+}
+/* Challenge link /vs/<token>: anybody fights this very dog in the browser, without a wallet, with a loaner dog at the
+   same bond. The server referees it like a ranked fight, but it counts for nothing except the dog's guest record and a
+   little bond XP for its owner (the defence queue): VS_XP per fight, at most VS_CAP per dog and day, one paid fight per
+   address and dog and three per address a day — so clicking your own link all day is worth nothing. */
+const VS_LOANERS = [2719, 2721, 2724, 2723, 2715], VS_XP = {win: 10, loss: 4}, VS_CAP = 40, VS_IP_FIGHTS = 60, VS_IP_PAID = 3, VS_OPEN_MAX = 3000;
+const ipOf = req => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "?").split(",")[0].trim();
+async function kvCount(env, k, max) {                       // counts up to max, false = limit reached
+  if (!env.KV) return true;
+  const n = +(await env.KV.get(k) || 0); if (n >= max) return false;
+  await env.KV.put(k, String(n + 1), {expirationTtl: 86400}); return true;
+}
+async function vsStart(env, req, b) {
+  if (!env.ENGINE) return json({error: "off"}, 503);
+  const guest = String(b.guest || ""), t = Number(b.t), loan = Number(b.dog);
+  if (!GUEST_RE.test(guest)) return json({error: "bad_guest"}, 400);
+  if (!Number.isInteger(t) || t < 1 || t > 5000 || !VS_LOANERS.includes(loan)) return json({error: "bad_dog"}, 400);
+  const ip = ipOf(req);
+  if (!(await kvCount(env, `vsip:${ip}:${today()}`, VS_IP_FIGHTS))) return json({error: "slow_down"}, 429);
+  fightSweep();
+  if (FIGHTS.size > VS_OPEN_MAX) return json({error: "busy"}, 503);
+  let dog, defE, defP;
+  try {
+    dog = await dogBase(env, t);
+    [defE, defP] = await Promise.all([defOfUri(env, dog.id || "vs" + t, dog.uri), defOfUri(env, "guest" + loan, (env.COLLECTION_BASE || COLLECTION_BASE) + loan + ".json")]);
+  } catch (e) { return json({error: "meta_unavailable"}, 503); }
+  const state = env.ENGINE.start(defP, dog.lvl, defE, dog.lvl, {pathB: dog.path}), fid = rid();
+  FIGHTS.set(fid, {fid, account: "g:" + guest, kind: "guest", state, at: Date.now(), rounds: 0, ip, vs: {t, id: dog.id, owner: dog.owner}});
+  return json({fid, hp: {P: state.P.maxHp, E: state.E.maxHp}, me: {def: defP, lvl: dog.lvl}, opp: {def: defE, lvl: dog.lvl, path: dog.path}});
+}
+async function vsRound(env, b) {
+  const guest = String(b.guest || "");
+  return GUEST_RE.test(guest) ? fightRound(env, "g:" + guest, b) : json({error: "bad_guest"}, 400);
+}
+/* → {held: the dog beat the guest, w, l: its guest record, credited: bond XP for its owner} */
+async function vsDone(env, F, verdict) {
+  FIGHTS.delete(F.fid);
+  const {t, id, owner} = F.vs, day = today(), held = verdict === "YOU LOSE", draw = verdict === "DRAW";
+  let rec = {w: 0, l: 0}, credited = 0;
+  // the record counts three fights per address, dog and day
+  const counts = !draw && await kvCount(env, `vsrec:${F.ip}:${t}:${day}`, 3);
+  const c = await careerMut(env, t, x => { if (counts) held ? x.gw = (x.gw | 0) + 1 : x.gl = (x.gl | 0) + 1; });
+  if (c) rec = {w: c.gw | 0, l: c.gl | 0};
+  if (owner && id && !draw && await kvCount(env, `vspaid:${F.ip}:${t}:${day}`, 1) && await kvCount(env, `vspaid:${F.ip}:${day}`, VS_IP_PAID))
+    credited = await storeOf(env).defenseAdd(owner, {id, xp: held ? VS_XP.win : VS_XP.loss, won: held, vs: "a guest", guest: true, at: Date.now()}, `${id}|vs|${day}`, VS_CAP);
+  return {held, ...rec, credited};
+}
+
 /* The verified week of every player: blob fair:<week> = {account: {xp, wins, losses, cur, streak, fights, rounds, throws, …}}. */
 async function fairLoad(env, wk) { return (await storeOf(env).blobGet("fair:" + wk)) || {}; }
 async function fairSave(env, wk, f) { await storeOf(env).blobSet("fair:" + wk, f); }
@@ -791,7 +981,8 @@ async function fightStart(env, account, b) {
   if (heat) { state.E.maxHp += 2 * heat; state.E.hp += 2 * heat; state.E.heat = heat; }
   const fid = rid(), wk = weekOf();
   FIGHTS.set(fid, {fid, account, kind, wk, state, at: Date.now(), rounds: 0, run: String(b.run || "").slice(0, 24) || null,
-    stage: Math.max(0, Math.min(2, b.stage | 0)), rarer: RARITY_LIST.indexOf(opp.def.rarity) > RARITY_LIST.indexOf(def.rarity), starter: !!dog.starter, heat});
+    stage: Math.max(0, Math.min(2, b.stage | 0)), rarer: RARITY_LIST.indexOf(opp.def.rarity) > RARITY_LIST.indexOf(def.rarity), starter: !!dog.starter, heat,
+    dog: {t: tokenOfDef(def), as: dog.starter ? "starter" : dog.owner ? "loan" : "own"}, legE: !!opp.def.legendary && !def.legendary});
   const f = await fairLoad(env, wk), me = await fairRow(env, f, account, wk);
   me.started++; await fairSave(env, wk, f);
   return json({fid, hp: {P: state.P.maxHp, E: state.E.maxHp}, lvl: {P: lvl, E: opp.lvl}, heat});
@@ -806,12 +997,12 @@ async function fightRound(env, account, b) {
   F.state = r.state; F.rounds++; F.at = Date.now();
   F.throws = (F.throws || 0) + (BEATS[a] === e ? 1 : 0);
   const out = {seed, hp: {P: r.state.P.hp, E: r.state.E.hp}, over: !!r.verdict};
-  if (r.verdict) { out.verdict = r.verdict; out.dealt = Math.max(0, r.state.E.maxHp - r.state.E.hp); out.boss = await fightDone(env, F, r.verdict, out.dealt); }
+  if (r.verdict) { out.verdict = r.verdict; out.dealt = Math.max(0, r.state.E.maxHp - r.state.E.hp); if (F.kind === "guest") out.vs = await vsDone(env, F, r.verdict); else out.boss = await fightDone(env, F, r.verdict, out.dealt); }
   return json(out);
 }
 async function fightDone(env, F, verdict, dealt) {
   FIGHTS.delete(F.fid);
-  const f = await fairLoad(env, F.wk), me = await fairRow(env, f, F.account, F.wk), win = verdict === "YOU WIN";
+  const f = await fairLoad(env, F.wk), me = await fairRow(env, f, F.account, F.wk), win = verdict === "YOU WIN", xp0 = me.xp;
   me.fights++; me.rounds += F.rounds; me.throws += F.throws || 0;
   me.cur = win ? me.cur + 1 : 0; me.streak = Math.max(me.streak, me.cur);
   if (F.kind === "ranked") {
@@ -826,11 +1017,14 @@ async function fightDone(env, F, verdict, dealt) {
     }
   }
   me.at = Date.now();
+  if (F.dog && F.dog.t && me.xp > xp0) { me.dogs = me.dogs || {}; me.dogs[F.dog.t] = (me.dogs[F.dog.t] | 0) + me.xp - xp0; }   // week podium → career
   await fairSave(env, F.wk, f);
   const champ = F.kind === "arena" && win && F.stage === 2 && (me.runs[F.run || F.fid] || {}).won === 3;
   await dailyCount(env, F.account, champ ? "live" : null).catch(() => {});
   if (champ) await achGrant(env, F.account, "champ").catch(() => {});
-  return await bossHit(env, F.account, win, dealt, F.kind).catch(() => null);
+  const boss = await bossHit(env, F.account, win, dealt, F.kind).catch(() => null);
+  await careerFight(env, F, win, champ, boss).catch(() => {});
+  return boss;
 }
 async function fightAbort(env, account, b) {
   const F = FIGHTS.get(String(b.fid || ""));
@@ -1602,7 +1796,7 @@ function replayScore(r) {
 async function replayKeep(env, r) {
   const st = storeOf(env), off = (await st.blobGet("tvoff")) || {};
   if (off[r.by] || (r.vs && off[r.vs])) return null;
-  const names = await st.profiles();
+  const names = await st.profiles(), {by, vs} = r;
   if (isTeam(env, r.by)) r.P.team = true;
   if (r.vs && isTeam(env, r.vs)) r.E.team = true;
   if (r.vs) r.E.who = displayName(names, r.vs);
@@ -1613,9 +1807,13 @@ async function replayKeep(env, r) {
   const head = {id: r.id, at: r.at, kind: r.kind, score: replayScore(r), a: r.P.who, b: r.E.who || null};
   if (env.FILES) await env.FILES.putJson("replay:" + r.id, r); else head.body = r;
   idx.push(head);
-  const keep = env.FILES ? REPLAY_KEEP : REPLAY_KEEP_NOFILES;
-  for (const old of idx.splice(0, Math.max(0, idx.length - keep))) if (env.FILES && env.FILES.delJson) await env.FILES.delJson("replay:" + old.id);
+  const keep = env.FILES ? REPLAY_KEEP : REPLAY_KEEP_NOFILES, old = idx.splice(0, Math.max(0, idx.length - keep));
   await st.blobSet("replays", idx);
+  await careerReplay(env, r, by, vs).catch(() => {});
+  if (old.length && env.FILES && env.FILES.delJson) {      // a dog's best fights keep their recording
+    const pinned = new Set(Object.values((await st.blobGet("career")) || {}).flatMap(c => (c.best || []).map(x => x.id)));
+    for (const o of old) if (!pinned.has(o.id)) await env.FILES.delJson("replay:" + o.id);
+  }
   await discordHighlight(env, r).catch(() => {});
   return r.id;
 }
@@ -1672,7 +1870,8 @@ async function publicReplays(env, url) {
 }
 async function publicReplay(env, id) {
   const idx = (await storeOf(env).blobGet("replays")) || [], h = idx.find(x => x.id === String(id || ""));
-  const r = h && (h.body || (env.FILES ? await env.FILES.getJson("replay:" + h.id) : null));
+  const r = h ? h.body || (env.FILES ? await env.FILES.getJson("replay:" + h.id) : null)
+    : env.FILES && REPLAY_ID.test(String(id || "")) ? await env.FILES.getJson("replay:" + id) : null;   // off the list, kept as a dog's best fight
   return r ? json({replay: r}) : json({error: "not_found"}, 404);
 }
 
@@ -1680,7 +1879,7 @@ async function publicReplay(env, id) {
 /* Where new people come from: the Bark Arena website pings /public/hit with its ?src= (tt, yt, ig …) for
    page views, the mint section coming into view, mint and play clicks; the game remembers the first ?src=
    it saw and reports it once a wallet signs in (/src). /admin shows both per source. */
-const FUNNEL_EVENTS = ["view", "mintview", "mint", "play", "demo"], SRC_RE = /^[a-z0-9_-]{1,24}$/;
+const FUNNEL_EVENTS = ["view", "mintview", "mint", "play", "demo", "dogview", "vsview", "vsfight", "vsshare"], SRC_RE = /^[a-z0-9_-]{1,24}$/;
 async function funnelHit(env, b) {
   const src = String((b && b.src) || "direct").toLowerCase(), ev = String((b && b.ev) || "");
   if (!SRC_RE.test(src) || !FUNNEL_EVENTS.includes(ev)) return json({error: "bad_hit"}, 400);
@@ -1965,6 +2164,7 @@ async function weekFrozen(env, rec) {
   // the podium = the three prize places (team wallets and starter-only trainers don't take one)
   const top = d.prizes.filter(p => ["1", "2", "3"].includes(p.place)).map(p => d.players.find(x => x.account === p.account)).filter(Boolean);
   for (const p of top) await achGrant(env, p.account, "podium");
+  await careerWeek(env, rec.week, d.prizes).catch(() => {});
   const pack = d.packs[0], boss = await storeOf(env).blobGet("boss:" + rec.week), now = await bossGet(env);
   const names = {ledger: "⛓️ Ledger Hounds", moon: "🌙 Moon Diggers", bone: "🦴 Bone Collectors", static: "⚡ Static Pack"};
   const lines = [`🏆 **Bark Arena — week of ${rec.week} is final!**`,
@@ -2259,7 +2459,8 @@ async function bondRecord(env, account, dogs) {
     const e = bondClean(g), old = reg[id];
     if (old && old.by === account && old.lvl === e.lvl && old.xp === e.xp && old.w === e.w && old.l === e.l && JSON.stringify(old.path || null) === JSON.stringify(e.path || null)) continue;
     if (old && old.by !== account && bondMore(old, e)) continue;   // a new holder's fresh save must not erase the carried bond before adopting it
-    reg[id] = {...e, by: account, at: Date.now(), scanned: true}; dirty = true;
+    const past = [...new Set([...((old && old.past) || []), ...(old && old.by && old.by !== account ? [old.by] : [])])].filter(a => a !== account).slice(-8);
+    reg[id] = {...e, by: account, at: Date.now(), scanned: true, ...(past.length ? {past} : {})}; dirty = true;
   }
   if (dirty) await st.blobSet("bonds", reg);
 }
@@ -2621,6 +2822,15 @@ export default {
           r.headers.set("access-control-allow-origin", "*");
           return r;
         } catch (e) { return json({error: String(e.message)}, 502); }
+      }
+      if (p === "/public/dog") {
+        const d = await dogPublic(env, url.searchParams.get("t")), r = d ? json(d) : json({error: "bad_token"}, 400);
+        r.headers.set("access-control-allow-origin", "*"); r.headers.set("cache-control", "public, max-age=60");
+        return r;
+      }
+      if ((p === "/public/vs/start" || p === "/public/vs/round") && req.method === "POST") {   // a guest fights a dog by its challenge link
+        let b = {}; try { b = JSON.parse(await req.text()) || {}; } catch {}
+        return withCors(p.endsWith("start") ? await vsStart(env, req, b) : await vsRound(env, b), cors);
       }
       if (p === "/public/boss") {
         const r = json(await bossPublic(env, null));

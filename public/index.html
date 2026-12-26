@@ -897,6 +897,25 @@ body.home .recap h3{color:#8fa196}
 @media(max-width:900px){.wkres .wkcols{grid-template-columns:1fr}.wkres .grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.wkres .pnl3{grid-template-columns:1fr}}
 
+/* challenge links and the page behind them */
+.kdlinks{justify-content:flex-start!important;gap:8px;margin-top:8px;flex-wrap:wrap}.kdlinks>*{margin:0!important}
+.kdlinks a.btn,.vsc a,.res a.btn.sm{text-decoration:none}body.home a.btn.sm{font-size:12px;padding:7px 12px}
+.cardbox .cardimg{height:auto}#chalLink{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:inherit;font:14px ui-monospace,monospace}
+.cardbox .chalrow{align-items:center;gap:8px}.cardbox .chalrow>*{margin:0!important;font:700 13px ui-sans-serif,system-ui,sans-serif!important;padding:11px 16px!important;min-height:42px;display:inline-flex;align-items:center}
+.cardbox .chalrow .main,body.home .cardbox .chalrow .main{background:#f0c14a;color:#1a1408;border-color:transparent}
+.vsown a.btn{background:#f0c14a!important;color:#1a1408!important;border-color:#1a1408!important;font-weight:700}
+.kdlinks>*{font:600 12.5px ui-sans-serif,system-ui,sans-serif!important;padding:9px 14px!important}
+.vsc{max-width:640px;margin:0 auto!important}.vsc a{color:var(--accent,#f0c14a);text-decoration:underline}
+.vsdog{display:flex;gap:20px;align-items:center}.vsdog img{width:192px;height:192px;border:4px solid;border-radius:6px;image-rendering:pixelated;flex:none}
+.vsdog h2{font:17px/1.5 'Press Start 2P',monospace;margin:0 0 10px;color:#fff;overflow-wrap:anywhere}.vsdog p{margin:0 0 6px}
+.vsc .h3{margin:22px 0 10px}.vsloan{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.vsloan button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font:inherit;cursor:pointer;min-width:0}
+.vsloan button.on{border-color:#f0c14a;background:rgba(240,193,74,.14)}.vsloan img{width:96px;height:96px;image-rendering:pixelated}
+.vsloan b{font-size:12.5px}.vsloan span{font-size:11px;color:#9db0a4}.vsrule{margin-top:14px}
+.vsc .kfight{width:100%}
+.vsown{display:flex;gap:14px;align-items:center;justify-content:space-between;text-align:left;margin:16px 0 10px;padding:14px;border:2px solid var(--panelB,#cfe0ea);border-radius:12px}.vsown b,.vsown .mini{display:block}.vsown .btn{flex:none}
+@media(max-width:560px){.vsdog{flex-direction:column;text-align:center;gap:14px}.vsloan{grid-template-columns:repeat(3,1fr)}.vsown{flex-direction:column;align-items:stretch;text-align:center}}
+
 /* weekly badges in the achievements fold */
 .wkbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
 .wkb{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:rgba(127,127,127,.1);border:1px solid transparent}
@@ -1980,14 +1999,17 @@ async function claimDefense(){
     const r = await api('/arena/defense'); const j = await r.json();
     const items = (j.items || []);
     if (!r.ok || !items.length) return;
-    let xp = 0, wins = 0, ups = [];
+    let xp = 0, ups = [];
+    const n = {a: 0, aw: 0, g: 0, gw: 0};                                 // arena squad / guests on the challenge links
     for (const e of items){
       const f = OWNED.find(x => x.id === e.id); if (!f) continue;       // sold since: nothing to credit
-      xp += e.xp; if (e.won) wins++;
+      xp += e.xp; const k = e.guest ? 'g' : 'a'; n[k]++; if (e.won) n[k + 'w']++;
       for (const l of SAVE.bondXp(e.id, e.xp)) ups.push(`${f.name} reached Bond ${l}`);
     }
     await api('/arena/defense/claim', {method:'POST', body:{upTo: Math.max(...items.map(e => e.at))}});
-    if (xp) WALLET.defenseNote = `While you were away your arena squad defended ${items.length} time${items.length===1?'':'s'} (${wins} win${wins===1?'':'s'}): +${xp} bond XP.` + (ups.length ? ' ' + ups.join(' · ') + '!' : '');
+    const part = (c, w, what) => c ? [`${what} ${c} time${c === 1 ? '' : 's'} (${w} win${w === 1 ? '' : 's'})`] : [];
+    if (xp) WALLET.defenseNote = 'While you were away ' + [...part(n.a, n.aw, 'your arena squad defended'), ...part(n.g, n.gw, 'visitors took on your dogs through a challenge link')].join(' and ')
+      + `: +${xp} bond XP.` + (ups.length ? ' ' + ups.join(' · ') + '!' : '');
     menu();
   } catch(e){}
 }
@@ -2245,7 +2267,7 @@ function shopLink(def){
   if (!known) fetch(CONFIG.WORKER_URL.replace(/\/$/, '') + '/public/nft?t=' + t).then(r => r.json()).then(j => {
     NFT_URL[t] = j.url; const a = document.querySelector('a[data-shop="' + t + '"]'); if (a) a.href = j.url;
   }).catch(() => {});
-  return `<a class="btn shop" data-shop="${t}" href="${esc(known || 'https://xrp.cafe/collection/pixel-scrappy')}" target="_blank" rel="noopener">🛒 Like this rival? #${t} on xrp.cafe</a>`;
+  return `<a class="btn shop" data-shop="${t}" href="${esc(known || 'https://xrp.cafe/collection/pixel-scrappy')}" target="_blank" rel="noopener">🛒 Like this rival? #${t} on xrp.cafe</a> <a class="btn shop" href="/dog/${t}" target="_blank" rel="noopener">📖 Its career</a>`;
 }
 const rivalLabel = (dogName, who) => who ? `${dogName} from ${who}` : `a wild ${dogName}`;
 /* Ghost vs ghost, no animation: the same engine, both sides on the AI. */
@@ -4773,7 +4795,13 @@ async function play(){
       if (v !== 'DRAW'){ S.win(); await confetti(v === 'YOU WIN' ? 'l' : 'r'); } }
     busy = false; return;
   }
-  if (over){
+  if (over && VS.on){                                  // a challenge link: no XP, no save — only the result
+    const v = verdict(), b = document.querySelector('.banner');
+    koFx(v === 'YOU WIN' ? 'l' : v === 'YOU LOSE' ? 'r' : null);
+    if (v === 'YOU WIN'){ S.win(); await confetti('l'); } else S.lose();
+    if (b){ b.textContent = v; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+    await wait(700);
+  } else if (over){
     const v = verdict();
     recSend(v);
     koFx(v === 'YOU WIN' ? 'l' : v === 'YOU LOSE' ? 'r' : null);
@@ -4900,6 +4928,7 @@ function renderControls(){
   const c = document.getElementById('ctrl'); if (!c) return;
   c.classList.remove('busy');
   if (clubMode){ renderClubControls(c); return; }
+  if (over && VS.on){ vsResult(c); return; }
   if (over && arenaRun){
     const r = arenaRun;
     c.innerHTML = `<div class="card res">
@@ -5041,6 +5070,7 @@ async function go(pa){
    and hands out each round's dice seed only after both moves are in, so the page can't pick its dice; the
    server runs the same engine and books the result (the ladder can't go above what it verified). Without
    the server (demo, offline, an older host) the page falls back to its own dice. ---- */
+const VS = {on: false, t: 0, d: null, loan: 0, busy: false, err: '', res: null, done: 0};   // challenge link /vs/<token>, see vsBoot
 const VF = {on: false, fid: null, wait: null, busy: false, hp: null};
 function vfOpp(def, opp){
   if (opp && opp.rid) return {rid: opp.rid};
@@ -5071,15 +5101,15 @@ async function vfRound(a, b){
   if (!VF.on) return null;
   VF.busy = true;
   try {
-    const r = await api('/fight/round', {method: 'POST', body: {fid: VF.fid, a, b}}), j = await r.json();
-    if (r.ok && Number.isInteger(j.seed)){ VF.hp = j.hp; if (j.over){ VF.on = false; VF.boss = j.boss || null; if (j.boss && BOSS.d){ BOSS.d.hp = j.boss.hp; BOSS.d.mine = (BOSS.d.mine || 0) + j.boss.hit; } } return j.seed; }
+    const r = await api(VS.on ? '/public/vs/round' : '/fight/round', {method: 'POST', body: {fid: VF.fid, a, b, ...(VS.on ? {guest: dashGuestId()} : {})}}), j = await r.json();
+    if (r.ok && Number.isInteger(j.seed)){ VF.hp = j.hp; if (j.over){ if (VS.on) VS.res = j.vs || null; VF.on = false; VF.boss = j.boss || null; if (j.boss && BOSS.d){ BOSS.d.hp = j.boss.hp; BOSS.d.mine = (BOSS.d.mine || 0) + j.boss.hit; } } return j.seed; }
     VF.on = false; return null;
   } catch(e){ VF.on = false; return null; }
   finally { VF.busy = false; }
 }
 function vfAbort(why){
   const fid = VF.fid; VF.on = false;
-  if (fid) api('/fight/abort', {method: 'POST', body: {fid, why}}).catch(() => {});
+  if (fid && !VS.on) api('/fight/abort', {method: 'POST', body: {fid, why}}).catch(() => {});
 }
 /* ---- Bark Arena TV recording: the dice the engine rolled this round, rounded to 1e-6 and used as rounded,
    so a replay through the same engine lands on exactly the same fight. ---- */
@@ -5183,6 +5213,32 @@ function ktab(f, r){
   return `<button class="ktab${on ? ' on' : ''}${f.legendary ? ' leg' : f.rarity === 'Mythic' ? ' myth' : ''}" data-ksel="${esc(f.id)}" role="tab" aria-selected="${on}" title="${esc(f.name)} · Bond ${g.lvl}">
     <img src="${f.img}" alt="" loading="lazy"><span class="kb">${g.lvl}</span>${r && r <= 3 ? `<span class="km">${kMedal(r)}</span>` : ''}${f.borrowed ? '<span class="kl">🤝</span>' : ''}</button>`;
 }
+/* Your dog's public links (v43): the challenge link lets anybody fight it without a wallet, the career page shows its
+   bond, record, titles and trainers. Only for real NFTs of a signed-in player. */
+const dogLinks = f => LIVE() && !!WALLET.token && !WALLET.demo && tokenOf(f) >= 1 && tokenOf(f) <= 5000;
+const GAME_BASE = 'https://game.scrappyxrp.fun/';
+function dogShare(t){
+  const f = (OWNED || []).find(x => tokenOf(x) === t); if (!f) return;
+  const g = SAVE.dog(f.id), link = GAME_BASE + 'vs/' + t, name = f.legendary ? f.name : 'my Pixel Scrappy #' + t;
+  const text = `Can you beat ${name} (Bond ${g.lvl})? Fight it in your browser, no wallet needed 🥊`;
+  const el = document.createElement('div'); el.className = 'recap cardbox';
+  const close = () => { el.remove(); document.removeEventListener('keydown', key); }, key = e => { if (e.key === 'Escape') close(); };
+  el.innerHTML = `<div class="card" role="dialog" aria-label="Challenge link">
+    <h2>CHALLENGE LINK</h2>
+    <img class="cardimg" src="/card/vs/${t}.png?v=${g.lvl}-${g.w + g.l}" alt="Preview: can you beat #${t}?" width="1200" height="630">
+    <p class="mini" style="margin:10px 0 0">Whoever opens it fights your dog right in the browser, with a loaner dog at the same bond. <b>Your dog earns bond XP:</b> 10 when it holds, 4 when it loses, up to 40 a day.${WALLET.name ? ' New players who start through it count as your invites.' : ' Set a player name (✏️ in the wallet card) and new players count as your invites.'}</p>
+    <input id="chalLink" readonly value="${esc(link)}" aria-label="Challenge link" style="width:100%;margin-top:10px;padding:10px 12px">
+    <div class="row chalrow" style="margin-top:12px">${navigator.share ? '<button id="chalShare" class="main">📤 Share</button>' : ''}<button id="chalCopy"${navigator.share ? '' : ' class="main"'}>📋 Copy link</button>
+      <a class="btn" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}" target="_blank" rel="noopener" id="chalX">Post on X</a>
+      <button id="chalClose">Close</button></div></div>`;
+  document.body.appendChild(el); document.addEventListener('keydown', key);
+  el.onclick = e => { if (e.target === el) close(); };
+  el.querySelector('#chalClose').onclick = () => { S.click(); close(); };
+  el.querySelector('#chalX').onclick = () => vsHit('vsshare');
+  const sh = el.querySelector('#chalShare'); if (sh) sh.onclick = async () => { try { await navigator.share({text, url: link}); vsHit('vsshare'); } catch(e){} };
+  el.querySelector('#chalCopy').onclick = async e => { const i = el.querySelector('#chalLink');
+    try { await navigator.clipboard.writeText(link); e.target.textContent = '✅ Copied'; } catch(_){ i.select(); e.target.textContent = 'Copy it above'; } vsHit('vsshare'); };
+}
 function kdetail(f, r){
   const g = SAVE.dog(f.id), D = SAVE.data;
   const need = BOND.need(g.lvl), max = g.lvl >= BOND.maxLevel, pct = max ? 100 : Math.round(100 * g.xp / need);
@@ -5201,6 +5257,7 @@ function kdetail(f, r){
       <div class="kdkit">${kitOf(f).map(t => `<span class="tag">${t.signature ? '★ ' : ''}${esc(t.value)}</span>`).join('') || '<span class="tag">no kit</span>'}${setBonus(f) ? `<span class="tag">Set: ${esc(f.set)} ${f.setMatch}</span>` : ''}</div>
       ${paths ? `<div class="kdpaths"><div class="mini">🧭 <b>Bond path</b> — switch any time between fights</div>${paths}</div>` : ''}
       <button class="kfight" data-f="${esc(f.id)}">${fight}</button>
+      ${dogLinks(f) ? `<div class="row kdlinks">${f.borrowed ? '' : `<button class="sm" data-chal="${tokenOf(f)}">🥊 Challenge link</button>`}<a class="btn sm" href="/dog/${tokenOf(f)}" target="_blank" rel="noopener">📖 Career page</a></div>` : ''}
     </div></div>`;
 }
 const RARITY_ORDER = {Mythic:5, Legendary:4, Epic:3, Rare:2, Uncommon:1, Common:0};
@@ -6074,6 +6131,7 @@ setInterval(() => { if (CHAT.on && !document.hidden && (CHAT.open || Date.now() 
 
 function menu(){
   if (DASH.g) return;                              // a Dash run owns the screen until it is left
+  if (VS.on) return vsView();                      // a challenge link has its own page
   document.body.classList.add('home');
   SAVE.checkDay();
   chatSync(true);
@@ -6107,6 +6165,7 @@ function menu(){
     const t = document.querySelector('.ktab.on'); if (t && t.scrollIntoView) t.scrollIntoView({block: 'nearest', inline: 'nearest'}); });
   app.querySelectorAll('details[data-fold]').forEach(d => d.ontoggle = () => { FOLD[d.dataset.fold] = d.open; lsSet('ba_fold', FOLD); });
   app.querySelectorAll('[data-ksort]').forEach(b => b.onclick = () => { S.click(); kSort = b.dataset.ksort; lsSet('ba_ksort', kSort); menu(); });
+  app.querySelectorAll('[data-chal]').forEach(b => b.onclick = () => { S.click(); dogShare(+b.dataset.chal); });
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
     S.unlock(); S.click();
     const me = findDog(b.dataset.f); if (!me) return;
@@ -8040,7 +8099,85 @@ function clipRound(rep, r){
   else { const pa = moveOf(P, r.a), ea = moveOf(E, r.b); rollsReplay(r.r, () => resolve(pa, ea)); }
 }
 
+/* ---- Challenge link /vs/<token> (v43): a visitor without a wallet fights a holder's real dog. The dog comes at its real
+   bond, the visitor picks a loaner at the same bond, the server referees (/public/vs/*). Nothing is written to a save.
+   Afterwards: get your own dog, or pass the challenge on. ---- */
+const VS_LOAN = [['2719', 'Paper Hat'], ['2721', 'Winky'], ['2724', 'Moustache'], ['2723', 'Wizard'], ['2715', 'Zombie']];
+function vsHit(ev){
+  const src = (lsGet('ba_src') || {}).src || 'vs';
+  try { navigator.sendBeacon(CONFIG.WORKER_URL.replace(/\/$/, '') + '/public/hit', JSON.stringify({src: VS.on ? src : 'game', ev})); } catch(e){}
+}
+const vsName = d => d.legendary ? d.name : 'Pixel Scrappy #' + d.t;
+async function vsBoot(t){
+  VS.on = true; VS.t = t; VS.loan = +VS_LOAN[0][0];
+  if (!lsGet('ba_src')) lsSet('ba_src', {src: 'vs', at: Date.now()});
+  vsHit('vsview'); vsView();
+  try {
+    const r = await api('/public/dog?t=' + t); if (!r.ok) throw new Error(r.status);
+    VS.d = await r.json(); VS.err = '';
+    if (VS.d.ref && !lsGet('ba_ref')) lsSet('ba_ref', VS.d.ref);        // new players count as the owner's invite
+  } catch(e){ VS.err = 'This dog could not be loaded. Please try again.'; }
+  vsView();
+}
+function vsView(){
+  const d = VS.d; document.body.classList.add('home'); chatSync(false);
+  if (!d){
+    app.innerHTML = `<div class="card" style="text-align:center"><p>${VS.err ? esc(VS.err) : '🐾 Fetching the dog…'}</p>${VS.err ? '<div class="row"><button id="vsRetry">Try again</button><a class="btn" href="/">Open Bark Arena</a></div>' : ''}</div>`;
+    const b = document.getElementById('vsRetry'); if (b) b.onclick = () => { VS.err = ''; vsBoot(VS.t); };
+    return;
+  }
+  const col = CARD_RAR[d.rarity] || CARD_RAR.Common;
+  app.innerHTML = `<div class="card vsc">
+    <div class="vsdog"><img src="${esc(d.img)}" alt="${esc(vsName(d))}" width="192" height="192" style="border-color:${col}">
+      <div><h2>Can you beat ${d.legendary ? esc(d.name) : '#' + d.t}?</h2>
+        <p><b style="color:${col}">${esc(d.rarity)}</b> · Bond ${d.lvl}${d.fights ? ` · ${d.w} wins, ${d.l} losses` : ''}${d.owner ? `<br>Trained by <b>${esc(d.owner)}</b>` : ''}</p>
+        ${d.guests.w + d.guests.l ? `<p class="mini">${d.guests.w} of ${d.guests.w + d.guests.l} visitors lost to it.</p>` : ''}</div></div>
+    <h3 class="h3">PICK A LOANER DOG</h3>
+    <div class="vsloan" role="group" aria-label="Loaner dogs">${VS_LOAN.map(([id, n]) => { const f = DATA.fighters.find(x => x.id === id);
+      return `<button data-loan="${id}" aria-pressed="${VS.loan === +id}" class="${VS.loan === +id ? 'on' : ''}"><img src="${f.img}" alt=""><b>${n}</b><span>${esc(f.rarity)}</span></button>`; }).join('')}</div>
+    <button id="vsGo" class="kfight"${VS.busy ? ' disabled' : ''}>${VS.busy ? 'Opening the ring…' : '⚔️ Start the fight'}</button>
+    ${VS.err ? `<p class="mini" role="alert" style="color:#ff9b8f">${esc(VS.err)}</p>` : ''}
+    <p class="mini vsrule">Bite beats taunt, taunt beats guard, guard beats bite. Ten rounds, and the healthier dog wins. Both dogs fight at Bond ${d.lvl}. Free, no wallet.</p>
+    <p class="mini"><a href="/dog/${d.t}">See this dog's career</a> · <a href="/">I already have a Pixel Scrappy</a></p></div>`;
+  app.querySelectorAll('[data-loan]').forEach(b => b.onclick = () => { S.unlock(); S.click(); VS.loan = +b.dataset.loan; vsView(); const x = app.querySelector('[data-loan].on'); if (x) x.focus({preventScroll: true}); });
+  document.getElementById('vsGo').onclick = () => { S.unlock(); S.click(); vsFight(); };
+}
+async function vsFight(){
+  if (VS.busy) return;
+  VS.busy = true; VS.err = ''; VS.res = null; if (!P || !over) vsView();
+  try {
+    const r = await api('/public/vs/start', {method: 'POST', body: {guest: dashGuestId(), t: VS.t, dog: VS.loan}}), j = await r.json();
+    if (!r.ok) throw new Error(j.error === 'slow_down' ? 'That was a lot of fights for one day. Come back tomorrow!' : 'The ring is not ready. Please try again.');
+    const me = Object.assign({}, j.me.def, {img: DATA.fighters.find(f => f.id === String(VS.loan)).img, name: VS_LOAN.find(x => +x[0] === VS.loan)[1]});
+    const op = Object.assign({}, j.opp.def, {img: await tvImg(j.opp.def), name: vsName(VS.d)});
+    isRanked = false; arenaRun = null; clubMode = false; REC.cur = null; nextFightScene();
+    P = build(me, j.me.lvl, null, null); E = build(op, j.opp.lvl, null, j.opp.path);
+    turn = 1; log = []; ev = []; over = false; hist = {bite: 0, guard: 0, taunt: 0}; plannedE = null; AIM = VS.aim = VS.aim || aimNew();
+    Object.assign(VF, {on: j.hp.P === P.maxHp && j.hp.E === E.maxHp, fid: j.fid, wait: null, busy: false, hp: null, boss: null});
+    VS.busy = false;
+    say(`<span class="turn">The bell rings. ${esc(me.name)} vs ${esc(op.name)}, both at Bond ${j.opp.lvl}.</span>`);
+    vsHit('vsfight'); shell(); window.scrollTo(0, 0);
+  } catch(e){ VS.busy = false; VS.err = /[.!]$/.test(e.message) ? e.message : 'The ring is not ready. Please try again.'; P = E = null; over = false; vsView(); }
+}
+function vsResult(c){
+  const d = VS.d, v = verdict(), won = v === 'YOU WIN', hp = Math.round(100 * Math.max(0, P.hp) / P.maxHp), n = d.legendary ? d.name : '#' + d.t;
+  const link = GAME_BASE + 'vs/' + d.t, own = 'https://scrappyxrp.fun/barkarena/?src=vs' + (d.ref ? '&ref=' + encodeURIComponent(d.ref) : '') + '#mint';
+  const text = won ? `I beat ${n} in Bark Arena with ${hp} % health left. Can you?` : v === 'DRAW' ? `${n} and I fought to a draw in Bark Arena. Can you beat it?` : `${n} was too strong for me. Can you beat it?`;
+  c.innerHTML = `<div class="card res"><div class="big">${v}</div>${bellLine()}
+    <p class="mini">${won ? `You beat ${esc(vsName(d))}${d.owner ? `, trained by <b>${esc(d.owner)}</b>` : ''}.` : v === 'DRAW' ? 'Nobody gave in.' : `${esc(vsName(d))} held its ground.`}${VS.res && VS.res.w + VS.res.l ? ` It has now beaten ${VS.res.w} of ${VS.res.w + VS.res.l} visitors.` : ''}</p>
+    <div class="row" style="margin-top:12px"><button id="vsAgain">🔁 Fight again</button><button id="vsPass">📣 Challenge a friend</button></div>
+    <div class="vsown"><div><b>Want a dog that keeps what it learns?</b><span class="mini">Own a Pixel Scrappy: it trains a bond, plays for weekly NFT prizes and gets a challenge link of its own.</span></div>
+      <a class="btn" href="${esc(own)}" target="_blank" rel="noopener">🐾 Get your own dog</a></div>
+    <p class="mini"><button id="vsPick" class="sm">Pick another loaner</button> <a class="btn sm" href="/dog/${d.t}">📖 ${esc(n)}'s career</a></p></div>`;
+  document.getElementById('vsAgain').onclick = e => { S.click(); e.target.disabled = true; vsFight(); };
+  document.getElementById('vsPick').onclick = () => { S.click(); over = false; P = E = null; vsView(); window.scrollTo(0, 0); };
+  document.getElementById('vsPass').onclick = async e => { S.click();
+    try { if (navigator.share) await navigator.share({text, url: link}); else { await navigator.clipboard.writeText(text + ' ' + link); e.target.textContent = '✅ Copied, now paste it to a friend'; } vsHit('vsshare'); }
+    catch(x){ if (x && x.name === 'AbortError') return; e.target.textContent = link; } };
+}
+
 if (/^\/tv\/?$/.test(location.pathname)) tvBoot();
+else if (/^\/vs\/\d{1,4}\/?$/.test(location.pathname)) vsBoot(+location.pathname.match(/\d+/)[0]);
 else if (/^\/clip\/?$/.test(location.pathname)) clipBoot();
 else {
   walletBoot();

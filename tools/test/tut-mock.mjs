@@ -46,7 +46,7 @@ globalThis.fetch = async (u, o = {}) => {
     const b = JSON.parse(o.body);
     if (b.method === "nfts_by_issuer") {
       if (u.includes("xrplcluster")) return Response.json({result: {error: "unknownCmd"}});
-      return Response.json({result: {nfts: Array.from({length: 5000}, (_, i) => ({nft_id: "000800" + String(i + 1).padStart(6, "0"), uri: hex(`ipfs://bafyX/${i + 1}.json`), owner: "rHolder" + (i % 7)}))}});
+      return Response.json({result: {nfts: Array.from({length: 5000}, (_, i) => ({nft_id: "000800" + String(i + 1).padStart(6, "0"), uri: hex(`ipfs://bafyX/${i + 1}.json`), owner: Object.keys(HOLD).find(a => HOLD[a].includes(i + 1)) || "rHolder" + (i % 7)}))}});
     }
     if (b.method === "account_nfts") {
       // HOLD_FILE (tests): a JSON {account: [tokens]} read on every call, so a test can move a dog to another wallet

@@ -4,6 +4,25 @@ Changes collect here during the week and go live together when the new week star
 Live (backup 2 Nov): game **v39** (uploaded for the week of 26 Oct: rules v2, bond 20, weekly badges, Dash gates —
 Rocket Dash open since 1 Nov) + website v39. Shorts factory daily on GitHub Actions.
 
+## v43 — for Monday 4 Jan 2027: challenge links + dog careers → `bark-arena-game-v43-komplett.zip` + `scrappyxrp-website-v43.zip`
+Contains v42 (which goes up on 28 Dec).
+- **Why** (owner, 26 Dec, "Beides bauen"): bring new people in and give every single NFT a value of its own.
+- **Challenge link** `/vs/<number>`: anybody fights that very dog in the browser without a wallet, with one of 5 loaner dogs at
+  the same bond. Refereed by the server. Afterwards: fight again, challenge a friend, "Get your own dog". Kennel → open dog →
+  "🥊 Challenge link" (copy, share, post on X). The owner's name is stored as the inviter (`ba_ref`).
+- **Owner's reward**: bond XP 10 (dog holds) / 4 (dog loses), max 40 per dog and day, one paid fight per address and dog, three
+  per address and day; 60 fights per address and day. No ladder XP, no boss damage, no tickets.
+- **Career page** `/dog/<number>` for all 5,000: bond, W/L, titles, best fights (recordings kept for good), trainers, traits,
+  guest record, look-up. Names or short wallets only. TV opt-out also hides a player's fights here.
+- **Preview pictures** `/card/dog|vs/<number>.png` (1200×630, made on the server from the NFT's own picture) for X and Discord.
+- **Counted from now on**: arena titles, Legendaries beaten, boss damage, week podium and wins per trainer (before v43 the server
+  didn't store which dog did it). Bond, wins and the recordings still in the list are there from day one.
+- **Reach** (`/admin`): new columns dog pages, challenge links opened, guest fights, links shared; sources `vs` and `dog`.
+- **Website** (`barkarena/index.html`): section "Challenge links and careers" with a dog look-up, one FAQ entry.
+- New file `pages.js` next to `server.js`. It must be in the ZIP. No new env variables.
+- Upload (Mon 4 Jan): 1) game ZIP via Node.js → "Neue Dateien hochladen", restart. 2) website ZIP into `public_html/`, unpack.
+  Game first: the website's look-up links to the new pages.
+
 ## v42 — for Monday 28 Dec: one pixel look everywhere → `bark-arena-game-v42-komplett.zip` + `scrappyxrp-website-v42.zip`
 Replaces the v41 package (contains v40, v40.1 and v41).
 - **Why** (owner, 25 Dec): rework the project with the new skills; "Posen und Rest umsetzen" after the pose sample.

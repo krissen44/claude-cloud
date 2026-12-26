@@ -3,7 +3,7 @@
 Project context for Claude Code. The owner speaks **German**: answer in German, keep code, comments and
 commit messages in English. They deploy by uploading ZIPs to **Hostinger**, so finish work with a ZIP of
 exactly the files to upload and say where each goes. **Game: always the full project ZIP** (package.json, server.js,
-worker.js, fight-engine.js, public/, node_modules/) — Hostinger's Node.js deploy ("Neue Dateien hochladen") rejects a
+worker.js, fight-engine.js, pages.js (since v43), public/, node_modules/) — Hostinger's Node.js deploy ("Neue Dateien hochladen") rejects a
 ZIP with only changed files ("Nicht unterstütztes Framework oder ungültige Projektstruktur"). Website ZIPs go into
 `public_html/` via the file manager and may contain only the changed files.
 
@@ -89,6 +89,8 @@ hand over one combined package for the week start; don't tell the owner to uploa
 | `/save` (GET/POST) | ✔ | Full browser save per wallet (cloud backup + cross-device sync), file `DATA_DIR/saves/<account>.json` |
 | `/lend/seek` (POST `{on}`) | ✔ | A non-holder with a name puts themselves on the "looking for a dog" list (7 days); `/lend` GET returns `seeking` + `seekers` |
 | `/lend` (GET; POST `{dogId,to,days}`), `/lend/end` (POST `{id}`), `/lend/report` (POST `{id,bond,trainer}`), `/lend/claim` (POST `{upTo}`) | ✔ | Lending: loans given/taken + rewards waiting for the owner; borrower reports XP earned with the dog |
+| `/public/dog?t=` | – | Career of a dog (v43): bond, W/L, titles, trainers, best fights, guest record, traits; names/short wallets only, cached 60 s (CORS `*`) |
+| `/public/vs/start`, `/public/vs/round` (POST text/plain `{guest, t, dog}` / `{guest, fid, a, b}`) | – | Guest fight against a dog by its challenge link (v43), refereed in `FIGHTS` (`kind: guest`), never booked |
 | `/public/fame` | – | Hall of Fame (v36): every frozen week's podium, prize token, best pack, sha256, anchor (CORS `*`, 5 min) |
 | `/public/results[?week=]` | – | Frozen results of a finished week: canonical `json` string + `sha256` + `anchor` tx + prizes (CORS `*`) |
 | `/prizes`, `/prizes/claim` (POST `{week,place}`), `/prizes/status?uuid=` | ✔ | The player's prize offers; claim → Xaman NFTokenAcceptOffer payload for the ledger sell offer |
@@ -318,6 +320,7 @@ hand over one combined package for the week start; don't tell the owner to uploa
 - **Rules v2 (v37, competition)**: engine `RULES` (2; replays without `rules` → 1 via `repRules`): active abilities recharge 2 rounds after a cast (`abReady`, `abSpend`, `f.cd`, `AB_CD`; `moveOf` turns a not-ready ability into a guard; button `abWait`), a guard halves "through a guard" damage (Lightning, lasers). Reason: through-guard damage abilities won 83–93 % in simulation, everything else 10–42 % (see RELEASE.md v37). **Hot streak** `heatOf(cur)` = ⌊streak/5⌋ (max 3): `rivalBand(l, cur)` +heat, rarer/Legendary draws in `pickOpponent`, rival `heatUp` +2 HP per step (`HEAT_HP`), +5 XP per step on a ranked win; server: `rivalOf` + `fightStart` from `fair.cur`, returns `heat`, `F.heat` in `fightDone`; replays store `E.heat`. Test `tools/test/v37.mjs`.
 - **Glitch hit (v38.1)**: drain traits carry `glitch: [2, 4]` → in `resolve` (`case 'drain'`, RULES ≥ 2) a sure 2–4 hit after the steal. Balance check `BYACT=1 node tools/test/kit-sim.mjs public/index.html 2000 10`.
 - **Cut-out (v37)**: `cutout()` = border flood (tolerance 26) + palette sweep (exact background colours outside `silCore()` — SIL shrunk 3 px — unless the core uses them) + component filter; cache version `ba_cutv` = 2 drops old cut pictures. Check `tools/test/cutout.mjs` (`OLD=<old index.html>` compares).
+- **Challenge links + careers (v43)**: `pages.js` = server-rendered `/dog/<n>` (`dogPage`), preview tags for `/vs/<n>` (`vsPage`: game page + `<base href="/">`) and PNG cards `/card/<dog|vs>/<n>.png` (`cardPng`, zlib + 5×7 font, NFT picture ×6, no deps); routes in `server.js` `dogRoute`. Worker: `dogBase` (token → holder, bond), `dogPublic`, blob `career` (`careerMut`, `careerFight` from `fightDone`, `careerReplay` pins the 5 best recordings, `careerWeek` from `weekFrozen` via `fair` rows' `dogs` XP per token, `careerSeed` once from existing replays), `bonds[].past` = earlier trainers. Guest fights: `vsStart/vsRound/vsDone`, `VS_LOANERS`, `VS_XP`, `VS_CAP`; owner paid through the defence queue (`guest: true`). Page: `VS`, `vsBoot/vsView/vsFight/vsResult`, kennel `dogLinks`/`dogShare`. Test `tools/test/career.mjs` (`PXFONT=<woff2>` optional).
 - **Hall of Fame (v36)**: `/api/public/fame` (`publicFame`, 26 weeks, frozen ones only) → website `#fame`.
 - **Recaps**: daily recap when tickets are 0 and all 3 tournaments used; weekly results on the first visit of a new
   week (only for players active in the week that just ended).
@@ -355,6 +358,8 @@ v40 (package for Mon 9 Nov): guests (no wallet) on the Dash rankings with a name
 v40.1 (package for Mon 7 Dec): Dash sprites rebuilt per run / after a lost canvas context (`dashSprFresh`, `dashSprLost`) — the sleigh had vanished for the owner.
 v41 (package for Mon 28 Dec): pixel FX engine for fights + new Rocket Dash visuals (rules and sims untouched).
 v42 (package for Mon 28 Dec, replaces v41): pixel poses, all effects + Dash in one pixel grid, sleigh crash, clips with bigger dogs + link, Rocket default from 28 Dec.
+
+v43 (package for Mon 4 Jan 2027): challenge links for guests + a career page and preview picture for every dog.
 
 ### Where things stand
 - **Live (backup 2 Nov):** game **v39** + website v39 (uploaded for the week of 26 Oct; Rocket Dash open since 1 Nov). Earlier: v34 komplett + v34.2 hotfix (24 Oct); v32 (uploaded early by the owner on 9 Oct, incl. v31.3 + lending market + Discord channels); the stats

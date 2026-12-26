@@ -158,6 +158,10 @@ section{margin-top:56px}
 .prizes li{display:grid;grid-template-columns:minmax(90px,auto) 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;font:13px var(--mono)}
 .prizes li:nth-child(odd){background:var(--raised)}
 .prizes li b{font-family:var(--display);font-size:14px;font-weight:800}
+.dogfind{display:flex;gap:18px;align-items:center;padding:16px 18px}.dogfind img{width:96px;height:96px;image-rendering:pixelated;border:2px solid var(--ink);border-radius:8px;flex:none}
+.dogfind label{display:block;margin-bottom:8px;font-size:15px}.dogrow{display:flex;gap:8px;flex-wrap:wrap}.dogrow input{width:120px;min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;font:700 16px var(--sans);background:#fff;color:var(--ink)}
+.dogfind .alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+@media(max-width:560px){.dogfind{align-items:flex-start;gap:12px;padding:14px}.dogfind img{width:72px;height:72px}.dogrow .btn{flex:1 1 100%}.dogrow input{width:100%}}
 .team{font:700 10px var(--mono);letter-spacing:.06em;color:var(--accent,#0f76c6);border:1.5px solid currentColor;border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:1px}
 .board li:nth-child(-n+3) .rk{color:var(--ink)}
 .board .empty{color:var(--subtle);font-size:14px;margin:6px 0 0}
@@ -276,6 +280,7 @@ details.card .body p{color:var(--muted);margin:0 0 8px;line-height:1.6}
     <a href="#boss">👹 Boss</a>
     <a href="#dash" id="dashToc" hidden>🛷 Dash</a>
     <a href="#leaderboard">🏆 Leaderboard</a>
+    <a href="#career">🥊 Challenge &amp; careers</a>
     <a href="#how">📖 How to play</a>
     <a href="#fight">🥊 Fighting</a>
     <a href="#arena">🏟️ Arena</a>
@@ -345,6 +350,28 @@ details.card .body p{color:var(--muted);margin:0 0 8px;line-height:1.6}
     <h2>Hall of Fame</h2>
     <p class="lead">The champions of every finished week — with the NFT they won and the hash that proves the results were never changed.</p>
     <div class="fame" id="fameList"></div>
+  </section>
+
+  <!-- ===================================================== challenge links + dog careers -->
+  <section id="career">
+    <p class="kicker">Every dog, one of a kind</p>
+    <h2>Challenge links and careers</h2>
+    <p class="lead">Each of the 5,000 Pixel Scrappys has its own page and its own challenge link. Look one up, or fight it right away.</p>
+    <form class="card dogfind" id="dogFind" style="margin-top:16px">
+      <img id="dogPic" src="/pixelscrappy/nfts/259.png" alt="" width="96" height="96" loading="lazy">
+      <div><label for="dogNo"><b>Pixel Scrappy number</b> (1 to 5000)</label>
+        <div class="dogrow"><input id="dogNo" type="number" inputmode="numeric" min="1" max="5000" value="259" required>
+          <button class="btn" type="submit" data-go="dog">📖 See its career</button>
+          <button class="btn alt" type="submit" data-go="vs">🥊 Fight it</button></div></div>
+    </form>
+    <div class="facts" style="margin-top:16px">
+      <div class="card"><h3>🥊 Challenge a friend</h3>
+        <p>Open a dog in your kennel and tap <b>Challenge link</b>. Whoever opens it fights your real dog in the browser, with a loaner dog at the same bond. No wallet, no ticket.</p></div>
+      <div class="card"><h3>🛡️ Your dog earns</h3>
+        <p>Your dog gets <b>10 bond XP</b> when it holds and <b>4</b> when it loses, up to 40 per dog per day. It is credited on your next visit. Each visitor pays once per dog and day.</p></div>
+      <div class="card"><h3>📖 A career that stays</h3>
+        <p>The career page shows bond level, wins, titles, best fights to rewatch, and trainers. The bond and the titles belong to the NFT, so they move with it when it is sold.</p></div>
+    </div>
   </section>
 
   <!-- ===================================================== how to play -->
@@ -474,6 +501,7 @@ details.card .body p{color:var(--muted);margin:0 0 8px;line-height:1.6}
       <details class="card"><summary>Which wallets work?</summary><div class="body"><p><b>Joey Wallet</b> is our recommendation: the Joey app (QR code or on your phone) and the <a href="https://chromewebstore.google.com/detail/joey-wallet/aaacpkbbmpjpiogijdlpgfkejgpanjfk" target="_blank" rel="noopener">Joey browser extension for Chrome</a>. Xaman works too (app, by QR code or on your phone). The Joey app proves your wallet by signing a 1-drop payment to yourself — a transaction the ledger always refuses, so it can never be sent. Joey Ledger accounts work too.</p></div></details>
       <details class="card"><summary>I hold Scrappys but my kennel is empty.</summary><div class="body"><p>Hit ↻ Refresh in the kennel — ownership is read fresh from the ledger. The first load of a big wallet can take a moment while the images come in. If a Scrappy can't be loaded, the kennel says which and why.</p></div></details>
       <details class="card"><summary>What happens to my progress if I sell a Scrappy?</summary><div class="body"><p>The bond level stays with the NFT, so the new owner inherits the training. Your trainer level and weekly stats stay with you.</p></div></details>
+      <details class="card"><summary>Can a friend without a wallet fight my dog?</summary><div class="body"><p>Yes. Open the dog in your kennel, tap <b>Challenge link</b> and send it. Your friend picks a loaner dog and fights right in the browser. The fight counts for your dog's guest record and a little bond XP, not for the ladder.</p></div></details>
       <details class="card"><summary>When do things reset?</summary><div class="body"><p>Tickets, quests and arena tournaments: every day at 00:00 UTC. Leaderboard, pack standings and pack moves: every Monday at 00:00 UTC.</p></div></details>
       <details class="card"><summary>Why do I keep losing when I always bite?</summary><div class="body"><p>Rivals learn your habits — within a fight and across fights — and get sharper as your bond grows. A fixed pattern gets countered, and a guard that blocks your bite snaps back for 2. Vary your moves and watch what the opponent does.</p></div></details>
       <details class="card"><summary>Is there a chat?</summary><div class="body"><p>Yes — once you're signed in, the 💬 button opens one room for all players. Plain text only: links are blocked (except scrappyxrp.fun and xrp.cafe), one message every few seconds. It also tells you when someone posts an open Fight Club challenge or is looking for a dog to borrow. Never share your wallet secret — the chat refuses anything that looks like one.</p></div></details>
@@ -715,6 +743,17 @@ function claimPrize(key, place, token){
     }).join("");
     $("fame").hidden = false;
   }).catch(function(){});
+})();
+</script>
+<script>
+/* dog look-up: career page or challenge link on the game */
+(function(){
+  var f = document.getElementById("dogFind"), n = document.getElementById("dogNo"), i = document.getElementById("dogPic"), t;
+  if (!f) return;
+  function ok(){ var v = +n.value; return v >= 1 && v <= 5000 && v % 1 === 0 ? v : 0; }
+  n.addEventListener("input", function(){ clearTimeout(t); t = setTimeout(function(){ if (ok()) i.src = "/pixelscrappy/nfts/" + ok() + ".png"; }, 300); });
+  f.addEventListener("submit", function(e){ e.preventDefault(); if (!ok()) return;
+    location.href = "https://game.scrappyxrp.fun/" + ((e.submitter && e.submitter.dataset.go) === "vs" ? "vs" : "dog") + "/" + ok() + "?src=web"; });
 })();
 </script>
 </body>

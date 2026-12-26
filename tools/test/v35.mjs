@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { createHmac } from "node:crypto";
 import { loadEngine } from "../../fight-engine.js";
-const S = process.argv[2], D = S + "/dataV35", PORT = 3984, U = "http://127.0.0.1:" + PORT;
+const S = process.argv[2], D = S + "/dataV35", PORT = +process.env.PORT || 3984, U = "http://127.0.0.1:" + PORT;
 fs.rmSync(D, {recursive: true, force: true}); fs.mkdirSync(D + "/saves", {recursive: true}); fs.writeFileSync(D + "/session.secret", "testsecret");
 const tok = a => { const b0 = Buffer.from(JSON.stringify({a, exp: 2e9})).toString("base64url"); return b0 + "." + createHmac("sha256", "testsecret").update(b0).digest("base64url"); };
 const A = "rTutoria1P1ayerXXXXXXXXXXXXXXX", R1 = "rRiva1OneXXXXXXXXXXXXXXXXXXXXX", R2 = "rRiva1TwoXXXXXXXXXXXXXXXXXXXXX", R3 = "rRiva1ThreeXXXXXXXXXXXXXXXXXXX";

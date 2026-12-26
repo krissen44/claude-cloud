@@ -11,6 +11,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import worker from "./worker.js";
 import { loadEngine, loadDash } from "./fight-engine.js";
+import { cardPng, dogPage, vsPage, lostPage } from "./pages.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -199,6 +200,41 @@ const WC_JS = (() => { try { return fs.readFileSync(path.join(ROOT, "public", "w
 const ART = (() => { const m = {}; try { for (const f of fs.readdirSync(path.join(ROOT, "public", "art")))
   if (/^[a-z0-9-]+\.(png|webp)$/.test(f)) m["/art/" + f] = fs.readFileSync(path.join(ROOT, "public", "art", f)); } catch {} return m; })();
 
+/* Dog careers /dog/<n>, challenge links /vs/<n> and their preview pictures /card/<dog|vs>/<n>.png (pages.js). */
+const GAME_HTML = GAME.toString("utf8"), CARDS = new Map();
+const BASE = () => (process.env.RETURN_URL || "https://game.scrappyxrp.fun/").replace(/\/?$/, "/");
+async function dogData(t) {
+  const r = await worker.fetch(new Request("https://local/public/dog?t=" + t), env);
+  return r.ok ? r.json() : null;
+}
+async function dogRoute(res, url) {
+  const send = (code, type, body, cache) => { res.writeHead(code, {"content-type": type, "cache-control": cache || "no-cache"}); res.end(body); return true; };
+  const html = "text/html; charset=utf-8", p = url.pathname.replace(/\/$/, "");
+  if (p === "/dog") {                                                  // the look-up field: /dog?t=123
+    const t = +url.searchParams.get("t");
+    res.writeHead(302, {location: t >= 1 && t <= 5000 && Number.isInteger(t) ? "/dog/" + t : "/dog/1"}); res.end(); return true;
+  }
+  const m = p.match(/^\/(dog|vs)\/(\d{1,5})$/), k = p.match(/^\/card\/(dog|vs)\/(\d{1,5})\.png$/);
+  if (!m && !k) return /^\/(dog|vs|card)\//.test(p) ? send(404, html, lostPage("This page doesn't exist.")) : false;
+  const kind = (m || k)[1], t = +(m || k)[2];
+  if (!(t >= 1 && t <= 5000)) return send(404, html, lostPage("There are 5,000 Pixel Scrappys: pick a number from 1 to 5000."));
+  const d = await dogData(t).catch(() => null);
+  if (m) {
+    if (!d) return kind === "vs" ? send(200, html, GAME_HTML.replace("<head>", '<head>\n<base href="/">')) : send(503, html, lostPage("This dog's data can't be loaded right now. Please try again in a minute."), "no-store");
+    return send(200, html, kind === "vs" ? vsPage(GAME_HTML, d, BASE()) : dogPage(d, BASE()));
+  }
+  if (!d) return send(503, "text/plain", "try again", "no-store");
+  const key = [kind, t, d.lvl, d.w, d.l, d.guests.w, (d.titles[0] || {}).n].join("|");
+  let png = CARDS.get(key);
+  if (!png) {
+    const r = await worker.fetch(new Request("https://local/public/dogimg?t=" + t), env);
+    if (!r.ok) return send(503, "text/plain", "try again", "no-store");
+    png = cardPng(ROOT, kind, d, Buffer.from(await r.arrayBuffer()));
+    CARDS.set(key, png); if (CARDS.size > 100) CARDS.delete(CARDS.keys().next().value);
+  }
+  return send(200, "image/png", png, "public, max-age=3600");
+}
+
 /* Admin dashboard at /admin: player numbers, a table of every player and
    full backups (JSON) / spreadsheets (CSV). Data comes from /api/admin/*,
    which only answers with ?key=ADMIN_KEY — no ADMIN_KEY set, no access. */
@@ -256,7 +292,7 @@ select{border:2px solid var(--ink);border-radius:999px;padding:6px 10px;font:inh
       The ladder never shows more than verified (+60 XP slack). A flag means: look closer — e.g. a page that posted more than it fought, or a rival that loses on purpose too often.</p>
     <div id="fair"><p class="muted">Loading…</p></div></div>
   <div class="card"><h2 style="margin:0;font-size:18px">📈 Reach — where new people come from</h2>
-    <p class="muted" style="margin:4px 0 0">Visits of scrappyxrp.fun/barkarena by source (tt TikTok, yt YouTube, ig Instagram, direct = no tag), how many saw the mint section,
+    <p class="muted" style="margin:4px 0 0">Visits of scrappyxrp.fun/barkarena by source (tt TikTok, yt YouTube, ig Instagram, vs challenge links, dog career pages, direct = no tag), how many saw the mint section,
       clicked mint, or went into the game — and the players who signed in after coming from a source.</p>
     <div id="funnel"><p class="muted">Loading…</p></div></div>
   <div class="card"><h2 style="margin:0;font-size:18px">🎟️ Ticket bonus</h2>
@@ -346,15 +382,15 @@ async function fair(){
 async function funnel(){
   const j = await api("funnel").catch(() => null);
   if (!j || !j.days){ $("funnel").innerHTML = "<p class='muted'>No data.</p>"; return; }
-  const EV = [["view", "Visits"], ["mintview", "Saw mint"], ["mint", "Mint clicks"], ["play", "Into the game"], ["demo", "Demo"]];
+  const EV = [["view", "Visits"], ["mintview", "Saw mint"], ["mint", "Mint clicks"], ["play", "Into the game"], ["demo", "Demo"], ["dogview", "Dog pages"], ["vsview", "Challenge links opened"], ["vsfight", "Guest fights"], ["vsshare", "Links shared"]];
   const tot = {}; for (const d of j.days.slice(0, 7)) for (const [src, r] of Object.entries(d.src)) { tot[src] = tot[src] || {}; for (const [k] of EV) tot[src][k] = (tot[src][k] || 0) + (r[k] || 0); }
-  const srcs = Object.keys(tot).sort((a, b) => (tot[b].view || 0) - (tot[a].view || 0));
+  const seen = r => (r.view || 0) + (r.vsview || 0) + (r.dogview || 0), srcs = Object.keys(tot).sort((a, b) => seen(tot[b]) - seen(tot[a]));
   const pl = j.players || {};
   $("funnel").innerHTML = "<h3 style='margin:10px 0 4px;font-size:15px'>Last 7 days</h3>" + (srcs.length ? "<table><tr><th>Source</th>" + EV.map(e => "<th>" + e[1] + "</th>").join("") + "<th>New players</th><th>…holding a Scrappy</th></tr>" +
     srcs.map(s => "<tr><td>" + esc(s) + "</td>" + EV.map(e => "<td>" + (tot[s][e[0]] || 0) + "</td>").join("") + "<td>" + ((pl[s] || {}).players || 0) + "</td><td>" + ((pl[s] || {}).holders || 0) + "</td></tr>").join("") + "</table>"
     : "<p class='muted'>No visits counted yet.</p>") +
     "<h3 style='margin:14px 0 4px;font-size:15px'>Per day</h3><table><tr><th>Day</th><th>Visits by source</th></tr>" +
-    j.days.slice(0, 14).map(d => "<tr><td>" + d.day + "</td><td style='text-align:left'>" + Object.entries(d.src).map(([s, r]) => esc(s) + " " + (r.view || 0) + (r.mint ? " (mint " + r.mint + ")" : "")).join(" · ") + "</td></tr>").join("") + "</table>";
+    j.days.slice(0, 14).map(d => "<tr><td>" + d.day + "</td><td style='text-align:left'>" + Object.entries(d.src).map(([s, r]) => esc(s) + " " + ((r.view || 0) + (r.vsview || 0) + (r.dogview || 0)) + (r.mint ? " (mint " + r.mint + ")" : "")).join(" · ") + "</td></tr>").join("") + "</table>";
 }
 async function chat(body, path){
   const j = await api(path || "chat", body);
@@ -703,6 +739,7 @@ http.createServer(async (req, res) => {
       return;
     }
     if (url.pathname === "/favicon.ico") { res.writeHead(204); res.end(); return; }
+    if (/^\/(dog|vs|card)(\/|$)/.test(url.pathname) && await dogRoute(res, url)) return;
     if (ART[url.pathname]) {
       res.writeHead(200, {"content-type": url.pathname.endsWith(".webp") ? "image/webp" : "image/png", "cache-control": "public, max-age=86400"});
       res.end(ART[url.pathname]); return;
