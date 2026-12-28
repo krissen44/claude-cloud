@@ -196,7 +196,7 @@ ${d.best.length ? `<ul class="rows">${d.best.map(f => `<li><div class="l">${f.vs
 
 <h2>Trainers</h2>
 ${d.trainers.length ? `<ul class="rows">${d.trainers.map(t => `<li><div><b>${esc(t.name)}</b> <span class="m">${as[t.as]}</span></div><span class="m">${t.w + t.l ? `${t.w} W · ${t.l} L` : ""}</span></li>`).join("")}</ul>
-<p class="m" style="font-size:13px">Wins per trainer are counted since January 2027.</p>` : `<p class="m">No trainer has brought this dog into the arena yet.</p>`}
+<p class="m" style="font-size:13px">Wins per trainer are counted since 28 December 2026.</p>` : `<p class="m">No trainer has brought this dog into the arena yet.</p>`}
 ${d.traits.length ? `<h2>Traits</h2><ul class="tr">${d.traits.map(t => `<li><span>${esc(t.t)}</span> ${esc(t.v)}</li>`).join("")}${d.set ? `<li><span>Set</span> ${esc(d.set)} ${d.setMatch || ""}</li>` : ""}</ul>` : ""}
 <div class="act" style="margin-top:28px"><a class="b go" href="${SITE}/barkarena/?src=dog#mint">🐾 Get your own dog</a><a class="b" href="/">Open Bark Arena</a></div>
 <div class="nx"><a class="b" href="/dog/${nb(d.t - 1)}">← #${nb(d.t - 1)}</a><a class="b" href="/dog/${nb(d.t + 1)}">#${nb(d.t + 1)} →</a></div>

@@ -4,8 +4,8 @@ Changes collect here during the week and go live together when the new week star
 Live (backup 2 Nov): game **v39** (uploaded for the week of 26 Oct: rules v2, bond 20, weekly badges, Dash gates —
 Rocket Dash open since 1 Nov) + website v39. Shorts factory daily on GitHub Actions.
 
-## v43 — for Monday 4 Jan 2027: challenge links + dog careers → `bark-arena-game-v43-komplett.zip` + `scrappyxrp-website-v43.zip`
-Contains v42 (which goes up on 28 Dec).
+## v43 — for Monday 28 Dec (owner: all updates today, not 4 Jan): challenge links + dog careers → `bark-arena-game-v43-komplett.zip` + `scrappyxrp-website-v43.zip`
+Contains v42 and v42.1: upload only this package.
 - **Why** (owner, 26 Dec, "Beides bauen"): bring new people in and give every single NFT a value of its own.
 - **Challenge link** `/vs/<number>`: anybody fights that very dog in the browser without a wallet, with one of 5 loaner dogs at
   the same bond. Refereed by the server. Afterwards: fight again, challenge a friend, "Get your own dog". Kennel → open dog →
@@ -20,7 +20,7 @@ Contains v42 (which goes up on 28 Dec).
 - **Reach** (`/admin`): new columns dog pages, challenge links opened, guest fights, links shared; sources `vs` and `dog`.
 - **Website** (`barkarena/index.html`): section "Challenge links and careers" with a dog look-up, one FAQ entry.
 - New file `pages.js` next to `server.js`. It must be in the ZIP. No new env variables.
-- Upload (Mon 4 Jan): 1) game ZIP via Node.js → "Neue Dateien hochladen", restart. 2) website ZIP into `public_html/`, unpack.
+- Upload (Mon 28 Dec): 1) game ZIP via Node.js → "Neue Dateien hochladen", restart. 2) website ZIP into `public_html/`, unpack.
   Game first: the website's look-up links to the new pages.
 
 ## v42.1 — for Monday 28 Dec: Sleigh Dash is out → `bark-arena-game-v42.1-komplett.zip` (instead of v42)

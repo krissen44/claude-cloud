@@ -361,7 +361,7 @@ v42 (package for Mon 28 Dec, replaces v41): pixel poses, all effects + Dash in o
 
 v42.1 (28 Dec, replaces v42; also in v43): the Sleigh is out of the game after Christmas (`dashSleighOut` / `dashAfterXmas`, test `dash-out.mjs`); Advent prizes stay claimable.
 
-v43 (package for Mon 4 Jan 2027): challenge links for guests + a career page and preview picture for every dog.
+v43 (package for Mon 28 Dec, contains v42.1): challenge links for guests + a career page and preview picture for every dog.
 
 ### Where things stand
 - **Live (backup 2 Nov):** game **v39** + website v39 (uploaded for the week of 26 Oct; Rocket Dash open since 1 Nov). Earlier: v34 komplett + v34.2 hotfix (24 Oct); v32 (uploaded early by the owner on 9 Oct, incl. v31.3 + lending market + Discord channels); the stats
