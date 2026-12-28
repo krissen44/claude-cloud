@@ -359,6 +359,8 @@ v40.1 (package for Mon 7 Dec): Dash sprites rebuilt per run / after a lost canva
 v41 (package for Mon 28 Dec): pixel FX engine for fights + new Rocket Dash visuals (rules and sims untouched).
 v42 (package for Mon 28 Dec, replaces v41): pixel poses, all effects + Dash in one pixel grid, sleigh crash, clips with bigger dogs + link, Rocket default from 28 Dec.
 
+v42.1 (28 Dec, replaces v42; also in v43): the Sleigh is out of the game after Christmas (`dashSleighOut` / `dashAfterXmas`, test `dash-out.mjs`); Advent prizes stay claimable.
+
 v43 (package for Mon 4 Jan 2027): challenge links for guests + a career page and preview picture for every dog.
 
 ### Where things stand

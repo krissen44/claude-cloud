@@ -23,6 +23,14 @@ Contains v42 (which goes up on 28 Dec).
 - Upload (Mon 4 Jan): 1) game ZIP via Node.js → "Neue Dateien hochladen", restart. 2) website ZIP into `public_html/`, unpack.
   Game first: the website's look-up links to the new pages.
 
+## v42.1 — for Monday 28 Dec: Sleigh Dash is out → `bark-arena-game-v42.1-komplett.zip` (instead of v42)
+- Owner, 28 Dec: "sleigh dash muss noch raus aus der barkarena". From 27 days after its opening (28 Dec 00:00 UTC) the Sleigh is gone:
+  no picker, no calendar, a saved choice / `?dash=sleigh` / `DASH_THEME=sleigh` are ignored, and the server books a Sleigh run asked
+  for by a page that is still open as a Rocket run (`dashSleighOut`, `dashAfterXmas`).
+- Kept on purpose: open Advent prizes (cards in the kennel and the Dash tab, website calendar until 7 Jan), `/public/dash?skin=sleigh`.
+- Back next winter: set `DASH_OPEN_SLEIGH` / `DASH_ADVENT` to the new day. Test `tools/test/dash-out.mjs`. Also in v43.
+- Website: unchanged, `scrappyxrp-website-v42.zip`.
+
 ## v42 — for Monday 28 Dec: one pixel look everywhere → `bark-arena-game-v42-komplett.zip` + `scrappyxrp-website-v42.zip`
 Replaces the v41 package (contains v40, v40.1 and v41).
 - **Why** (owner, 25 Dec): rework the project with the new skills; "Posen und Rest umsetzen" after the pose sample.

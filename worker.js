@@ -1204,7 +1204,10 @@ const dashIsOpen = (env, skin) => Date.now() >= Date.parse(dashOpens(env)[skin] 
 // the look a new visitor sees first: DASH_THEME if set, else the sleigh from its opening day for 27 days (1–27 Dec),
 // the rocket the rest of the year. Both stay playable; only the default changes.
 const dashXmas = env => { const t = Date.parse(dashOpens(env).sleigh + "T00:00:00Z"); return Date.now() >= t && Date.now() < t + 27 * 864e5; };
-const dashTheme = env => ["sleigh", "rocket"].includes(env.DASH_THEME) ? env.DASH_THEME : dashXmas(env) ? "sleigh" : "rocket";
+// after those days the Sleigh is out of the game (owner, 28 Dec) until DASH_OPEN_SLEIGH names a new opening day; its board stays
+// readable (?skin=sleigh) for the Advent winners on the website
+const dashSleighOut = env => Date.now() >= Date.parse(dashOpens(env).sleigh + "T00:00:00Z") + 27 * 864e5;
+const dashTheme = env => dashSleighOut(env) ? "rocket" : ["sleigh", "rocket"].includes(env.DASH_THEME) ? env.DASH_THEME : dashXmas(env) ? "sleigh" : "rocket";
 function dashCodeOk(env, code) {
   // the owner's tester code (23 Oct); env DASH_TEST_CODE replaces it, DASH_TEST_CODE=off switches testing off
   const want = env.DASH_TEST_CODE === "off" ? "" : String(env.DASH_TEST_CODE || "scrappy589"), got = String(code || "");
@@ -1268,7 +1271,7 @@ const dashDog = d => {
   return name || token ? {name, token} : null;
 };
 async function dashStart(env, account, b) {
-  const skin = ["sleigh", "rocket"].includes(b.skin) ? b.skin : dashTheme(env);
+  const skin = ["sleigh", "rocket"].includes(b.skin) && !(b.skin === "sleigh" && dashSleighOut(env)) ? b.skin : dashTheme(env);   // a page still open on the Sleigh books as Rocket
   let test = false;
   if (!dashIsOpen(env, skin)) {
     if (!dashCodeOk(env, b.code) && !isTeam(env, account)) return json({error: "not_open", skin, opens: dashOpens(env)[skin]}, 403);

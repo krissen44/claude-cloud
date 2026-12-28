@@ -6403,10 +6403,11 @@ const DASH_SKIN = {
 };
 function dashTheme(){
   try { const q = new URLSearchParams(location.search).get('dash'); if (DASH_SKIN[q] && !DASH.qskin){ DASH.qskin = true; DASH.skin = q; } } catch(e){}
+  if (dashAfterXmas()) return 'rocket';              // the Sleigh is out after Christmas, whatever was picked or linked
   if (DASH_SKIN[DASH.skin]) return DASH.skin;
   return (DASH.board && DASH_SKIN[DASH.board.theme] && DASH.board.theme) || (dashSkinOpen('sleigh') && !dashAfterXmas() ? 'sleigh' : 'rocket');
 }
-// from 28 December until the next Advent the Rocket leads again (same rule as the server); the Sleigh stays a tap away
+// from 28 December the Sleigh is gone from the game (same rule as the server) until DASH_OPEN_SLEIGH names a new opening day
 function dashAfterXmas(){ const d = dashOpensOf('sleigh'); return !!d && Date.now() >= Date.parse(d + 'T00:00:00Z') + 27 * 864e5; }
 function dashSave(){
   const d = SAVE.data;
@@ -6580,7 +6581,7 @@ function dashView(){
   const post = dashCanPost();
   const board = (title, rows, empty, foot, prizes) => `<div class="card"><h3 class="h3">${title}</h3>${LIVE() ? (B ? (rows && rows.length ? dashBoardRows(rows, prizes) : `<p class="mini" style="margin:0">${empty}</p>`) : '<p class="mini" style="margin:0">Loading…</p>') : '<p class="mini" style="margin:0">The rankings need the game server.</p>'}${foot || ''}</div>`;
   const overall = A && (A.on || A.done), open = dashSkinOpen(th), locked = !dashCanFly(th);
-  const skins = `<div class="dskins">${['rocket', 'sleigh'].map(k => `<button data-dskin="${k}" class="${th === k ? 'on' : ''}${dashSkinOpen(k) ? '' : ' shut'}">
+  const skins = dashAfterXmas() ? '' : `<div class="dskins">${['rocket', 'sleigh'].map(k => `<button data-dskin="${k}" class="${th === k ? 'on' : ''}${dashSkinOpen(k) ? '' : ' shut'}">
       <span>${DASH_SKIN[k].icon} ${DASH_SKIN[k].title}</span><small>${dashSkinOpen(k) ? 'open now' : '🔒 ' + dashDate(dashOpensOf(k))}</small></button>`).join('')}</div>`;
   return `${skins}<div class="dwrap${locked ? ' locked' : ''}${th === 'sleigh' ? ' xmas' : ''}"${th === 'sleigh' && dashWreathUrl() ? ` style="--wreath:url(${dashWreathUrl()})"` : ''}>${locked ? dashLock(th) : ''}<div class="dbody"${locked ? ' aria-hidden="true"' : ''}>
     <div class="card dashhero dash-${th}">
@@ -6592,12 +6593,12 @@ function dashView(){
       <button id="dashGo" class="dashgo"${locked ? ' disabled tabindex="-1"' : ''}>▶ PLAY</button>
       <p class="dashsub" style="margin-top:10px">${tm && tm.best ? `Today: <b>${tm.best.toLocaleString()}</b> · #${tm.rank}` : `Best on this device: <b>${sv.best.toLocaleString()}</b>`}${om && om.total ? ` · Advent total <b>${om.total.toLocaleString()}</b> (#${om.rank})` : ''} · Free, no tickets — play as often as you like.</p>
     </div>
-    ${th === 'sleigh' && (PRIZE.list.length || PRIZE.done) ? prizeCards() : ''}
+    ${PRIZE.list.length || PRIZE.done ? prizeCards() : ''}
     ${dashAdvent(A)}
     ${board("🏆 TODAY'S RANKING", B && B.today && B.today.top, 'No runs yet today — the first one takes the top spot.',
       `${B && B.yesterday && B.yesterday.top.length ? `<p class="mini" style="margin:10px 0 4px"><b>Yesterday (${esc(B.yesterday.day)})</b></p>${dashBoardRows(B.yesterday.top)}` : ''}<p class="mini" style="margin:8px 0 0">Your best run of the day counts. A new day starts at 00:00 UTC.</p>`)}
     ${overall ? board('🎄 ADVENT OVERALL — TOP ' + A.grandPlaces + ' WIN', A.overall.top, 'Nobody on the overall ranking yet.', `<p class="mini" style="margin:8px 0 0">Your best run of each Advent day, added up${om && om.days ? ` — you've played ${om.days} of ${Math.min(24, A.n)} days` : ''}. Prizes: ${dashGrandText(A)}.</p>`, A.grand)
-      : board("📅 THIS WEEK", B && B.week && B.week.top, 'No runs yet this week.', `<p class="mini" style="margin:8px 0 0">Best run of the week. Resets Monday 00:00 UTC.${th === 'rocket' ? ' Rocket Dash is for glory only — rankings, no prizes. The Advent calendar with prizes is Sleigh Dash (from ' + dashDate(dashOpensOf('sleigh')) + ').' : ''}</p>`)}
+      : board("📅 THIS WEEK", B && B.week && B.week.top, 'No runs yet this week.', `<p class="mini" style="margin:8px 0 0">Best run of the week. Resets Monday 00:00 UTC.${th === 'rocket' ? ' Rocket Dash is for glory only — rankings, no prizes.' + (dashAfterXmas() ? '' : ' The Advent calendar with prizes is Sleigh Dash (from ' + dashDate(dashOpensOf('sleigh')) + ').') : ''}</p>`)}
     <div class="card"><h3 class="h3">PILOT</h3>
       <div class="pick tiny">${pick}</div>
       <p class="mini" style="margin:8px 0 0"><b>Scrappy bonus:</b> fly your own Pixel Scrappy and every run scores a little more, by its rarity — Common +5 %, Uncommon +6 %, Rare +7 %, Epic +8 %, Legendary/Mythic +10 %. Small on purpose: a better run still beats a rarer dog. Borrowed, starter and demo dogs fly without it.</p>
