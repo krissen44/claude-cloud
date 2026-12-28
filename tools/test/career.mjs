@@ -66,7 +66,7 @@ const q = (await get("/arena/defense", OWN)).items, xp = q.reduce((n, e) => n + 
 ok(xp === 40 && q.every(e => e.guest && e.id === id(3101)), "at most 40 bond XP a day for the dog (" + xp + ")");
 const c = store; await new Promise(x => setTimeout(x, 2300)); const st = c();
 ok(!Object.keys(st.weekly).some(k => k.startsWith(weekOf(now))) && !(st.blobs["fair:" + weekOf(now)] || {})["g:" + G(1)] && !Object.values((st.blobs["boss:" + weekOf(now)] || {}).by || {}).length, "nothing booked: no ladder row, no verified week, no boss damage");
-ok(st.blobs.career["3101"].gw + st.blobs.career["3101"].gl >= 10, "guest record kept: " + st.blobs.career["3101"].gw + "/" + st.blobs.career["3101"].gl);
+ok((st.blobs.career["3101"].gw | 0) + (st.blobs.career["3101"].gl | 0) >= 10, "guest record kept: " + (st.blobs.career["3101"].gw | 0) + "/" + st.blobs.career["3101"].gl);
 let last; for (let i = 0; i < 62; i++) last = await post("/public/vs/start", {guest: G(4), t: 3102, dog: 2721}, "10.9.9.9");
 ok(last.status === 429, "60 fights per address and day");
 // a legendary and a collection dog without a holder work as well
